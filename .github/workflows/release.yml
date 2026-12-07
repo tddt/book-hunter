@@ -89,7 +89,9 @@ jobs:
         run: pnpm build
 
       - name: Package (${{ matrix.target }})
-        run: pnpm exec electron-builder ${{ matrix.args }}
+        # checkout 的是 tag，electron-builder 会自动进入 publish 模式并索要 GH_TOKEN；
+        # 这里显式关闭，只产包，统一由下面的 gh release upload 追加资产。
+        run: pnpm exec electron-builder ${{ matrix.args }} --publish never
 
       - name: List artifacts
         shell: bash

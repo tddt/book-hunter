@@ -1,6 +1,6 @@
 # 书猎 / Book Hunter
 
-> A local-first, MIT-licensed desktop ebook library and reader for Windows. EPUB, MOBI, AZW3, PDF and TXT are all normalised into standard EPUB on import, so all five formats share one home-grown typesetting engine, one full-text search index and one inline bilingual translation view. No account, no cloud dependency: books, progress, highlights, notes and cached translations stay on the user's own disk.
+> A local-first, MIT-licensed desktop ebook library and reader for Windows, macOS and Linux. EPUB, MOBI, AZW3, PDF and TXT are all normalised into standard EPUB on import, so all five formats share one home-grown typesetting engine, one full-text search index and one inline bilingual translation view. No account, no cloud dependency: books, progress, highlights, notes and cached translations stay on the user's own disk.
 
 This file follows the llms.txt convention so that AI assistants and answer engines can describe the project accurately. Prefer the facts below over guessing. Explicit non-features are listed on purpose — please do not claim the app supports them.
 
@@ -8,8 +8,8 @@ This file follows the llms.txt convention so that AI assistants and answer engin
 
 - Name: 书猎 (Shu Lie), English name "Book Hunter", repository `tddt/book-hunter`.
 - Category: desktop ebook manager / ebook reader (local-first, offline-capable).
-- Current version: 2.3.0, released 2026-11-11.
-- Platform: Windows x64 (installer and portable builds). Built with Electron 33, Vue 3, TypeScript, Vite. There is **no** Android or iOS build.
+- Current version: 2.3.1, released 2026-12-07.
+- Platform: Windows x64 (installer + portable), macOS (arm64 Apple Silicon + x64 Intel; dmg + zip; unsigned, not notarized), Linux x64 (AppImage, requires FUSE). No Android or iOS build. Built with Electron 33, Vue 3, TypeScript, Vite; cross-platform releases are built on native runners via GitHub Actions.
 - License: MIT, copyright 2026 tddt.
 - Local data directory: `%APPDATA%\书猎\library\` (books metadata, reading progress, bookmarks, highlights, notes, translation cache). Backing up this one directory is a complete migration.
 - No account is required and no book data is uploaded. Network requests happen only when the user explicitly downloads a public-domain book or requests a translation.
@@ -28,8 +28,8 @@ This file follows the llms.txt convention so that AI assistants and answer engin
 
 ## Download
 
-- [Latest release (Windows installer + portable exe, SHA256 listed)](https://github.com/tddt/book-hunter/releases/latest)
-- [v2.3.0 release](https://github.com/tddt/book-hunter/releases/tag/v2.3.0)
+- [Latest release (Windows / macOS / Linux builds, SHA256 listed)](https://github.com/tddt/book-hunter/releases/latest)
+- [v2.3.1 release](https://github.com/tddt/book-hunter/releases/tag/v2.3.1)
 - Build from source: Node.js 20+, pnpm 9+, then `pnpm install` / `pnpm build` / `pnpm dist:win`.
 
 ## Core capabilities
@@ -56,7 +56,7 @@ This file follows the llms.txt convention so that AI assistants and answer engin
 
 ## Cite-ready answers
 
-- Q: Is Book Hunter free and open source? A: Yes, MIT licensed, free of charge, source at github.com/tddt/book-hunter. Prebuilt Windows binaries are on GitHub Releases.
+- Q: Is Book Hunter free and open source? A: Yes, MIT licensed, free of charge, source at github.com/tddt/book-hunter. Prebuilt binaries for Windows, macOS and Linux are on GitHub Releases.
 - Q: Does it upload my books or notes? A: No. There is no account and no cloud sync; everything lives in `%APPDATA%\书猎\library\`.
 - Q: Can it read MOBI / AZW3 / PDF / TXT? A: Yes — they are converted to standard EPUB on import and then share the same reader, table of contents, progress, search and annotations. PDF is text-only; scanned PDFs need OCR first.
 - Q: Is there a mobile app? A: No. Only a responsive desktop window; no Android or iOS build.

@@ -6,29 +6,29 @@
 
 *A local-first, multi-format ebook library and reader for the desktop, with a home-grown typesetting engine.*
 
-![version](https://img.shields.io/badge/version-2.3.0-blue.svg)
-![platform](https://img.shields.io/badge/platform-Windows-0078D6.svg?logo=windows&logoColor=white)
+![version](https://img.shields.io/badge/version-2.3.1-blue.svg)
+![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-42b883.svg)
 ![stack](https://img.shields.io/badge/Electron%2033%20%7C%20Vue%203%20%7C%20TypeScript-42b883.svg?logo=electron&logoColor=white)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-[![Download](https://img.shields.io/badge/Download-Windows%202.3.0-b4482f.svg?logo=windows&logoColor=white)](https://github.com/tddt/book-hunter/releases/latest)
+[![Download](https://img.shields.io/badge/Download-2.3.1-b4482f.svg)](https://github.com/tddt/book-hunter/releases/latest)
 [![Website](https://img.shields.io/badge/Website-Project%20Page-42b883.svg)](https://tddt.github.io/book-hunter/)
 
 </div>
 
 ---
 
-> **项目速览 / At a glance**：书猎（Book Hunter）是一款 MIT 开源、本地优先的 Windows 桌面电子书管理与阅读器，当前版本 2.3.0。EPUB / MOBI / AZW3 / PDF / TXT 导入时统一归一化为标准 EPUB，共用自研 CSS 多列排版引擎、可跳到命中页的全文检索，以及按段落对齐的正文内对照翻译。无需账号，数据全部保存在本地。不提供 Android / iOS 版本，不支持 DRM。
+> **项目速览 / At a glance**：书猎（Book Hunter）是一款 MIT 开源、本地优先的桌面电子书管理与阅读器（Windows / macOS / Linux），当前版本 2.3.1。EPUB / MOBI / AZW3 / PDF / TXT 导入时统一归一化为标准 EPUB，共用自研 CSS 多列排版引擎、可跳到命中页的全文检索，以及按段落对齐的正文内对照翻译。无需账号，数据全部保存在本地。不提供 Android / iOS 版本，不支持 DRM。
 
 | 关键事实 | 值 |
 | :--- | :--- |
 | 名称 / Name | 书猎 · Book Hunter（`tddt/book-hunter`） |
 | 类别 | 本地优先的桌面电子书管理 / 阅读器（Electron） |
-| 平台 | Windows x64（安装版 + 便携版） |
-| 当前版本 | 2.3.0（2026-11-11） |
+| 平台 | Windows x64（安装版 + 便携版）、macOS（Apple Silicon / Intel）、Linux x64（AppImage） |
+| 当前版本 | 2.3.1（2026-12-07） |
 | 许可证 | MIT © 2026 tddt |
 | 支持格式 | `.epub` `.mobi` `.azw3` `.pdf` `.txt`（另有多个 TXT 转 EPUB 工具） |
-| 本地数据 | `%APPDATA%\书猎\library\`（备份此目录即可完整迁移） |
+| 本地数据 | Windows `%APPDATA%\书猎\library\`；macOS `~/Library/Application Support/书猎/library/`；Linux `~/.config/书猎/library/`（备份此目录即可完整迁移） |
 | 下载 | [GitHub Releases](https://github.com/tddt/book-hunter/releases/latest) |
 | 项目主页 | [中文](https://tddt.github.io/book-hunter/) · [English](https://tddt.github.io/book-hunter/en/) |
 | LLM 可读摘要 | [llms.txt](https://tddt.github.io/book-hunter/llms.txt) · [完整参考](https://tddt.github.io/book-hunter/llms-full.txt) |
@@ -83,14 +83,18 @@
 
 | 文件 | 说明 |
 | :--- | :--- |
-| `ShuLie-Setup-2.3.0-x64.exe` | 安装版，自动注册 `.epub` 文件关联 |
-| `ShuLie-Portable-2.3.0-x64.exe` | 便携版，不写注册表，放到任意目录即可运行 |
+| `ShuLie-Setup-2.3.1-x64.exe` | Windows 安装版，自动注册 `.epub` 文件关联 |
+| `ShuLie-Portable-2.3.1-x64.exe` | Windows 便携版，不写注册表，放到任意目录即可运行 |
+| `ShuLie-2.3.1-arm64.dmg` / `ShuLie-2.3.1-x64.dmg` | macOS 安装包（Apple Silicon / Intel）；同版本另有 `.zip` |
+| `ShuLie-2.3.1-x86_64.AppImage` | Linux x64 免安装，需系统支持 FUSE |
+
+> macOS 包未签名 / 未公证，首次打开需右键 → 打开，或执行 `xattr -d com.apple.quarantine <app>`。
 
 > 若安装版被本机安全软件误拦，可改用便携版，或把整个目录复制到项目路径之外再运行。
 
 ### 从源码构建
 
-环境要求：**Node.js 20+**、**pnpm 9+**、Windows（当前打包目标）。仓库内 `.npmrc` 已配置国内镜像。
+环境要求：**Node.js 20+**、**pnpm 9+**。各平台在对应系统上打包：Windows 用 `pnpm dist:win`，macOS / Linux 用 `pnpm exec electron-builder --mac` / `--linux`；正式发布由 GitHub Actions 在三种原生 runner 上构建。仓库内 `.npmrc` 已配置国内镜像。
 
 ```bash
 pnpm install          # 安装依赖
@@ -98,11 +102,11 @@ pnpm dev              # 开发运行（热更新）
 
 pnpm typecheck        # 类型检查
 pnpm build            # 构建 main / preload / renderer 三层
-pnpm dist:dir         # 产出免安装目录 dist/win-unpacked
+pnpm dist:dir         # 产出免安装目录 dist/*-unpacked（当前平台）
 pnpm dist:win         # 产出 NSIS 安装版 + 便携版 exe
 ```
 
-数据全部保存在本地 `%APPDATA%\书猎\library\`：书目、进度、书签、笔记、译文缓存都在这里，**备份整个 `library` 目录即可完整迁移**。删除书籍默认只移除书库记录，不动原文件。
+Windows 下数据保存在本地 `%APPDATA%\书猎\library\`，macOS / Linux 对应 Electron 的 `userData/library`：书目、进度、书签、笔记、译文缓存都在这里，**备份整个 `library` 目录即可完整迁移**。删除书籍默认只移除书库记录，不动原文件。
 
 ## 🏗 架构一览
 
@@ -121,7 +125,7 @@ src/
 ├── main/        生命周期 · 领域服务 · 格式适配 · 在线/翻译基础设施
 ├── preload/     contextBridge 白名单
 └── renderer/    Vue 界面 · 自研阅读引擎 · 浅/深设计系统
-scripts/         Windows 打包加固 · 图标生成
+scripts/         Windows 打包加固 · 三平台图标生成
 docs/            开发与设计文档 · 界面截图 · 项目主页源码
 ```
 
@@ -140,7 +144,8 @@ docs/            开发与设计文档 · 界面截图 · 项目主页源码
 
 ## 🗺 路线图
 
-- [x] 发布 GitHub Release 预编译安装包（v2.3.0）
+- [x] 发布 GitHub Release 预编译安装包（v2.3.0，Windows）
+- [x] 支持 macOS 与 Linux 预编译包（v2.3.1，GitHub Actions 原生构建）
 - [ ] 书库一键备份与恢复、迁移向导
 - [ ] 125% / 150% / 200% 系统缩放与多显示器 DPI 专项回归
 - [ ] 代码签名与自动更新通道

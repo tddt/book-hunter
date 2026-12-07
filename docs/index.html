@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="0oNG0KCYDnnmaLcWLT6BJCstaXUK_dg0wZScd0_A36E" />
-<title>书猎 Book Hunter — 本地优先的电子书管理与阅读器 | Windows 开源</title>
-<meta name="description" content="书猎 Book Hunter 是本地优先、MIT 开源的 Windows 电子书管理与阅读器：EPUB / MOBI / AZW3 / PDF / TXT 统一入库，自研中文排版引擎、全文检索跳页、正文内对照翻译。无需账号，数据留在本地磁盘，免费下载。">
+<title>书猎 Book Hunter — 本地优先的电子书管理与阅读器 | Windows / macOS / Linux 开源</title>
+<meta name="description" content="书猎 Book Hunter 是本地优先、MIT 开源、支持 Windows / macOS / Linux 的电子书管理与阅读器：EPUB / MOBI / AZW3 / PDF / TXT 统一入库，自研中文排版引擎、全文检索跳页、正文内对照翻译。无需账号，数据留在本地磁盘，免费下载。">
 <meta name="author" content="tddt">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
 <link rel="canonical" href="https://tddt.github.io/book-hunter/">
@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="书猎 Book Hunter">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="书猎 Book Hunter — 本地优先的电子书管理与阅读器">
-<meta property="og:description" content="五种格式，一套阅读体验。自研中文排版、全文检索跳页、正文内对照翻译，全部数据留在本地。Windows · MIT 开源 · 免费下载。">
+<meta property="og:description" content="五种格式，一套阅读体验。自研中文排版、全文检索跳页、正文内对照翻译，全部数据留在本地。Windows · macOS · Linux · MIT 开源 · 免费下载。">
 <meta property="og:url" content="https://tddt.github.io/book-hunter/">
 <meta property="og:image" content="https://tddt.github.io/book-hunter/social-preview.png">
 <meta property="og:image:secure_url" content="https://tddt.github.io/book-hunter/social-preview.png">
@@ -288,17 +288,17 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
       "@id": "https://tddt.github.io/book-hunter/#app",
       "name": "书猎",
       "alternateName": ["Book Hunter", "ShuLie", "书猎 Book Hunter"],
-      "description": "本地优先、MIT 开源的 Windows 桌面电子书管理与阅读器。EPUB / MOBI / AZW3 / PDF / TXT 导入时归一化为标准 EPUB，共用自研 CSS 多列排版引擎、可跳页的全文检索与正文内对照翻译。无需账号，书和笔记都留在本地磁盘。",
+      "description": "本地优先、MIT 开源、跨平台（Windows / macOS / Linux）的桌面电子书管理与阅读器。EPUB / MOBI / AZW3 / PDF / TXT 导入时归一化为标准 EPUB，共用自研 CSS 多列排版引擎、可跳页的全文检索与正文内对照翻译。无需账号，书和笔记都留在本地磁盘。",
       "url": "https://tddt.github.io/book-hunter/",
       "mainEntityOfPage": { "@id": "https://tddt.github.io/book-hunter/#webpage" },
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "Ebook library manager and reader",
-      "operatingSystem": "Windows 10 / Windows 11 (x64)",
-      "softwareVersion": "2.3.0",
-      "dateModified": "2026-11-11",
-      "softwareRequirements": "Windows x64；从源码构建另需 Node.js 20+ 与 pnpm 9+",
+      "operatingSystem": "Windows 10/11 (x64), macOS (arm64/x64), Linux (x64)",
+      "softwareVersion": "2.3.1",
+      "dateModified": "2026-12-07",
+      "softwareRequirements": "Windows x64 / macOS arm64 或 x64 / Linux x64（AppImage 需 FUSE）；从源码构建另需 Node.js 20+ 与 pnpm 9+",
       "downloadUrl": "https://github.com/tddt/book-hunter/releases/latest",
-      "installUrl": "https://github.com/tddt/book-hunter/releases/tag/v2.3.0",
+      "installUrl": "https://github.com/tddt/book-hunter/releases/tag/v2.3.1",
       "license": "https://opensource.org/licenses/MIT",
       "isAccessibleForFree": true,
       "inLanguage": ["zh-CN", "en"],
@@ -366,7 +366,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
         {
           "@type": "Question",
           "name": "怎么参与？",
-          "acceptedAnswer": { "@type": "Answer", "text": "项目以 MIT 开源，欢迎 Issue 与 PR。提交前至少跑一次 pnpm typecheck，并在描述里写清「改动前的行为 / 改动后的行为 / 怎么验证」。最缺的是排版与分页边界的回归测试、非 Windows 打包适配，以及 EPUB 样式兼容策略。" }
+          "acceptedAnswer": { "@type": "Answer", "text": "项目以 MIT 开源，欢迎 Issue 与 PR。提交前至少跑一次 pnpm typecheck，并在描述里写清「改动前的行为 / 改动后的行为 / 怎么验证」。最缺的是排版与分页边界的回归测试、代码签名与公证，以及 EPUB 样式兼容策略。" }
         }
       ]
     }
@@ -400,13 +400,13 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow light">MIT 开源 · 本地优先 · Windows</span>
+        <span class="eyebrow light">MIT 开源 · 本地优先 · Windows / macOS / Linux</span>
         <h1><span class="h1-kicker">书猎 Book Hunter · 本地优先的电子书库与阅读器</span>搜得到，<br>导得进，<br><em>读得舒服</em></h1>
         <p class="lede">书猎是一款本地优先的桌面电子书库与阅读器。<strong>EPUB / MOBI / AZW3 / PDF / TXT 统一入库</strong>，共用一套自研排版引擎、全文检索与正文内对照翻译。书和笔记都留在自己的磁盘上。</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/latest" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            下载 Windows 版
+            下载桌面版
           </a>
           <a class="btn btn-outline" href="https://github.com/tddt/book-hunter" target="_blank" rel="noopener">
             在 GitHub 上查看
@@ -506,7 +506,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
           </figure>
         </div>
       </div>
-      <p class="gallery-note reveal">格式为 Electron 桌面应用，当前打包目标为 Windows；窄窗口布局是响应式界面，不是 Android / iOS 版本。</p>
+      <p class="gallery-note reveal">格式为 Electron 桌面应用，提供 Windows、macOS 与 Linux 预编译包；窄窗口布局是响应式界面，不是 Android / iOS 版本。</p>
     </div>
   </section>
 
@@ -571,7 +571,7 @@ pnpm dist:win       <span class="c"># 安装版 + 便携版</span></div>
         <details><summary>有手机版吗？</summary><p>目前没有。窗口收窄到 ≤640px 时界面会自动切换成底部标签栏的响应式布局，但项目不含 Android / iOS 打包，也没有触摸翻页手势。</p></details>
         <details><summary>对照翻译稳定吗？断网还能看吗？</summary><p>仅使用面向公众免费开放、无需 API Key 的接口，有额度与频率限制，可用自建 LibreTranslate 端点替代。译文会落盘缓存，缓存过后离线可读；译文质量与可用性由各服务方决定。</p></details>
         <details><summary>为什么不用 epub.js？</summary><p>中文版心、宽屏双页不裁字、真实页码与按字数加权的全书进度，需要对分页几何有完全控制，所以自己写了基于 CSS 多列的渲染引擎。代价是所有排版边界都要自己维护，已知退化场景在 README「已知边界」里列明了。</p></details>
-        <details><summary>怎么参与？</summary><p>项目以 MIT 开源，欢迎 Issue 与 PR。提交前至少跑一次 <code>pnpm typecheck</code>，并在描述里写清「改动前的行为 / 改动后的行为 / 怎么验证」。最缺的是排版与分页边界的回归测试、非 Windows 打包适配，以及 EPUB 样式兼容策略。</p></details>
+        <details><summary>怎么参与？</summary><p>项目以 MIT 开源，欢迎 Issue 与 PR。提交前至少跑一次 <code>pnpm typecheck</code>，并在描述里写清「改动前的行为 / 改动后的行为 / 怎么验证」。最缺的是排版与分页边界的回归测试、代码签名与公证，以及 EPUB 样式兼容策略。</p></details>
       </div>
     </div>
   </section>
@@ -583,10 +583,10 @@ pnpm dist:win       <span class="c"># 安装版 + 便携版</span></div>
       <h2>书是你的，读书的地方也该是</h2>
       <p>不用账号，不依赖云端。把硬盘里那些书，放进一个真的愿意读完的地方。</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/latest" target="_blank" rel="noopener">下载 Windows 版</a>
+        <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/latest" target="_blank" rel="noopener">下载桌面版</a>
         <a class="btn btn-outline" href="https://github.com/tddt/book-hunter" target="_blank" rel="noopener">GitHub 上给个 Star</a>
       </div>
-      <p class="fine">书猎 Book Hunter <time datetime="2026-11-11">2.3.0</time> · Electron 33 / Vue 3 / TypeScript · MIT © 2026 tddt</p>
+      <p class="fine">书猎 Book Hunter <time datetime="2026-12-07">2.3.1</time> · Electron 33 / Vue 3 / TypeScript · MIT © 2026 tddt</p>
     </div>
   </section>
 </main>

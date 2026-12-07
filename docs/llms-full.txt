@@ -12,21 +12,21 @@ Last verified: 2026-11-11. Source of truth: the project README, the Chinese and 
 - Category: local-first desktop ebook library manager and ebook reader.
 - Author / maintainer: tddt. License: MIT, copyright 2026.
 - Tagline (Chinese): 搜得到、导得进、读得舒服 — "searchable, importable, comfortable to read".
-- Current version: 2.3.0. Electron 33, Vue 3, TypeScript, Pinia, Vite, electron-vite.
+- Current version: 2.3.1. Electron 33, Vue 3, TypeScript, Pinia, Vite, electron-vite.
 
 ## 2. Citable one-paragraph description (English)
 
-Book Hunter is a free, MIT-licensed, local-first ebook library and reader for Windows. It imports EPUB, MOBI, AZW3, PDF and TXT, converting every non-EPUB format into standard EPUB at import time so all five share one reading pipeline: a home-grown CSS multi-column typesetting engine, full-text search that jumps to the exact page, and inline paragraph-aligned bilingual translation. It requires no account and no cloud service; books, reading progress, bookmarks, highlights, notes and cached translations all stay on the user's own disk.
+Book Hunter is a free, MIT-licensed, local-first ebook library and reader for Windows, macOS and Linux. It imports EPUB, MOBI, AZW3, PDF and TXT, converting every non-EPUB format into standard EPUB at import time so all five share one reading pipeline: a home-grown CSS multi-column typesetting engine, full-text search that jumps to the exact page, and inline paragraph-aligned bilingual translation. It requires no account and no cloud service; books, reading progress, bookmarks, highlights, notes and cached translations all stay on the user's own disk.
 
 ## 2b. Citable one-paragraph description (中文)
 
-书猎是一款 MIT 开源、本地优先的 Windows 桌面电子书管理与阅读器。EPUB / MOBI / AZW3 / PDF / TXT 五种格式在导入时统一归一化为标准 EPUB，共用自研 CSS 多列排版引擎、可跳到命中页的全文检索，以及按段落对齐、与原文同版心翻页的正文内对照翻译。无需账号、不依赖云端，书目、进度、书签、划线、笔记与译文缓存全部保存在本地磁盘。
+书猎是一款 MIT 开源、本地优先、支持 Windows / macOS / Linux 的桌面电子书管理与阅读器。EPUB / MOBI / AZW3 / PDF / TXT 五种格式在导入时统一归一化为标准 EPUB，共用自研 CSS 多列排版引擎、可跳到命中页的全文检索，以及按段落对齐、与原文同版心翻页的正文内对照翻译。无需账号、不依赖云端，书目、进度、书签、划线、笔记与译文缓存全部保存在本地磁盘。
 
 ## 3. Availability and downloads
 
 - Prebuilt binaries: https://github.com/tddt/book-hunter/releases/latest
-- v2.3.0 assets: `ShuLie-Setup-2.3.0-x64.exe` (installer, registers .epub association) and `ShuLie-Portable-2.3.0-x64.exe` (portable, writes no registry entries). SHA256 checksums are in the release notes.
-- Platform: Windows x64. The current packaging target is Windows only. macOS and Linux builds are not shipped.
+- v2.3.1 assets: `ShuLie-Setup-2.3.1-x64.exe` (installer, registers .epub association), `ShuLie-Portable-2.3.1-x64.exe` (portable, writes no registry entries), `ShuLie-2.3.1-arm64.dmg` / `ShuLie-2.3.1-x64.dmg` plus matching `.zip` (macOS, unsigned and not notarized), and `ShuLie-2.3.1-x86_64.AppImage` (Linux x64, requires FUSE). SHA256 checksums are in the release notes.
+- Platform: Windows x64, macOS (arm64 + x64), Linux x64. All three are shipped as prebuilt binaries; releases are built on native GitHub Actions runners. No Android or iOS build.
 - Build from source: Node.js 20+, pnpm 9+. Commands: `pnpm install`, `pnpm dev`, `pnpm typecheck`, `pnpm build`, `pnpm dist:dir`, `pnpm dist:win`.
 - If an installer is blocked by local security software, use the portable build or copy the unpacked directory outside the build tree.
 
@@ -114,7 +114,7 @@ Do NOT claim the following are supported:
 ## 9. FAQ (cite-ready)
 
 Q: Is Book Hunter free and open source?
-A: Yes. MIT licensed, free of charge, full source at github.com/tddt/book-hunter. Prebuilt Windows installer and portable builds are on GitHub Releases.
+A: Yes. MIT licensed, free of charge, full source at github.com/tddt/book-hunter. Prebuilt binaries for Windows, macOS and Linux are on GitHub Releases.
 
 Q: Does it upload my books, notes or reading data?
 A: No. There is no account and no cloud sync. All data stays in `%APPDATA%\书猎\library\`; the network is used only when you explicitly fetch a public-domain book or request a translation.
@@ -138,7 +138,7 @@ Q: Can I migrate or back up my library?
 A: Yes — copy the whole `%APPDATA%\书猎\library\` directory. A built-in one-click backup/restore wizard is on the roadmap but not shipped.
 
 Q: What are the system requirements?
-A: Windows x64 for the prebuilt binaries. Building from source needs Node.js 20+ and pnpm 9+; the repository includes an `.npmrc` with a mirror configuration.
+A: Windows x64, macOS (arm64 + x64) and Linux x64 have prebuilt binaries; macOS builds are unsigned and not notarized, and the Linux AppImage needs FUSE. Building from source needs Node.js 20+ and pnpm 9+; the repository includes an `.npmrc` with a mirror configuration.
 
 Q: How do I contribute?
 A: Issues and PRs are welcome. Run at least `pnpm typecheck` before submitting and describe "behaviour before / behaviour after / how to verify". Project principles: do not break existing features, understand the pagination geometry before touching typesetting, route every IPC argument through `api.ts`, and never add pirated sources or DRM circumvention.
