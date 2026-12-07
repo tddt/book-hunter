@@ -40,6 +40,8 @@ const location = ref<ReaderLocation | null>(null)
 const loading = ref(true)
 const errorMsg = ref('')
 const selection = ref<SelectionInfo | null>(null)
+/** 点击正文里已有划线时弹出的操作条：key 与 Note 的定位键一致 */
+const activeMark = ref<{ key: string; x: number; y: number } | null>(null)
 const noteEditor = ref<{
   id?: string
   key: string
@@ -83,6 +85,7 @@ const chrome = computed(
     Boolean(store.drawer) ||
     store.settingsOpen ||
     Boolean(selection.value) ||
+    Boolean(activeMark.value) ||
     Boolean(noteEditor.value) ||
     Boolean(translation.selection) ||
     loading.value
@@ -153,6 +156,7 @@ onMounted(async () => {
           }
         },
         onSelected: (sel) => {
+          activeMark.value = null
           selection.value = sel
           showChrome(true)
         },
@@ -313,6 +317,7 @@ function handleKey(key: string): void {
       break
     case 'Escape':
       if (noteEditor.value) noteEditor.value = null
+      else if (activeMark.value) activeMark.value = null
       else if (selection.value) closeSelection()
       else if (translation.selection) translation.clearSelection()
       else if (translationActive.value) closeTranslate()
@@ -402,6 +407,50 @@ function locatorKeyOf(item: Note): string {
   return item.locator ? encodeLocator(item.locator) : item.cfi
 }
 
+/** 取 Note 对应的章内字符区间；旧 CFI 没有 range，无法参与重叠判断 */
+function noteRange(note: Note): { chapterIndex: number; start: number; end: number } | null {
+  const loc = note.locator || decodeLocator(note.cfi)
+  if (!loc?.range) return null
+  return { chapterIndex: loc.chapterIndex, start: loc.range.start, end: loc.range.end }
+}
+
+/** 当前选区覆盖到的纯划线；带文字的笔记不在此列，避免误删笔记内容 */
+const overlappingHighlights = computed<Note[]>(() => {
+  const sel = selection.value
+  const range = sel?.locator.range
+  if (!sel || !range) return []
+  const chapterIndex = sel.locator.chapterIndex
+  return store.notes.filter((note) => {
+    if (note.text.trim()) return false
+    const r = noteRange(note)
+    return Boolean(r && r.chapterIndex === chapterIndex && r.start < range.end && r.end > range.start)
+  })
+})
+
+/** 划线操作条正在处理的那条标注 */
+const activeNote = computed<Note | null>(() => {
+  if (!activeMark.value) return null
+  // 同一 key 可能因历史数据存在多条记录；打开时引擎按 store.notes 顺序逐个 highlight，
+  // 最终显示的是最后一条的颜色，这里保持一致。
+  const matches = store.notes.filter((n) => locatorKeyOf(n) === activeMark.value!.key)
+  return matches.length ? matches[matches.length - 1] : null
+})
+
+/** 点击正文中的已有划线 → 弹出操作条；拖选文字或点空白处收起 */
+function onStageClick(event: MouseEvent): void {
+  const target = event.target as HTMLElement | null
+  const mark = target?.closest?.('mark.nr-hl[data-key]') as HTMLElement | null
+  const sel = window.getSelection()
+  if (!mark || (sel && !sel.isCollapsed && sel.toString().trim())) {
+    activeMark.value = null
+    return
+  }
+  const key = mark.dataset.key || ''
+  if (!key) return
+  activeMark.value = { key, x: event.clientX, y: event.clientY }
+  showChrome(true)
+}
+
 // ---------------------------------------------------------------- 划线 / 笔记
 
 function onCopy(): void {
@@ -417,23 +466,31 @@ async function addHighlight(color: string): Promise<void> {
   const sel = selection.value
   if (!sel) return
   try {
-    await invoke(CH.noteAdd, {
-      id: '',
-      bookId: store.bookId,
-      cfi: sel.cfiRange,
-      locator: sel.locator,
-      percentage: location.value?.percentage || 0,
-      excerpt: sel.text.slice(0, 240),
-      text: '',
-      color,
-      createdAt: 0,
-      updatedAt: 0
-    })
+    // 同一段文字重复划线视为「改颜色」，不再生成第二条相同定位键的记录，
+    // 否则 DOM 只显示最后一条、消除时只删一条，重启后划线会复活。
+    const twins = store.notes.filter((n) => !n.text.trim() && locatorKeyOf(n) === sel.cfiRange)
+    let changed = true
+    if (twins.length && twins.every((n) => n.color === color)) changed = false
+    else if (twins.length)
+      await Promise.all(twins.map((n) => invoke(CH.noteUpdate, n.id, { color })))
+    else
+      await invoke(CH.noteAdd, {
+        id: '',
+        bookId: store.bookId,
+        cfi: sel.cfiRange,
+        locator: sel.locator,
+        percentage: location.value?.percentage || 0,
+        excerpt: sel.text.slice(0, 240),
+        text: '',
+        color,
+        createdAt: 0,
+        updatedAt: 0
+      })
     // 先持久化成功再落高亮，避免「看着划上了、重开就没了」
     engine.highlight(sel.cfiRange, color)
     await store.refreshAnnotations()
     closeSelection()
-    library.message = '已添加划线'
+    if (changed) library.message = twins.length ? '已更新划线颜色' : '已添加划线'
   } catch (error) {
     library.message = `划线保存失败：${error instanceof Error ? error.message : String(error)}`
   }
@@ -474,6 +531,7 @@ async function saveNote(): Promise<void> {
   try {
     if (editor.id) {
       await invoke(CH.noteUpdate, editor.id, { text: editor.text.trim(), color: editor.color })
+      engine.highlight(editor.key, editor.color)
     } else {
       await invoke(CH.noteAdd, {
         id: '',
@@ -497,10 +555,75 @@ async function saveNote(): Promise<void> {
   }
 }
 
+/** 消除一组标注：先删数据再撤 DOM，避免「看着没了、重开又回来」 */
+async function removeHighlights(list: Note[]): Promise<void> {
+  if (!list.length) return
+  // 历史数据可能出现同一 key 多条记录；按 key 一并清除，避免「消除后重启复活」。
+  // 带文字的笔记只在明确命中时才删，不因同 key 被连带删除。
+  const ids = new Set(list.map((n) => n.id))
+  const keys = new Set(list.filter((n) => !n.text.trim()).map(locatorKeyOf))
+  const targets = store.notes.filter(
+    (n) => ids.has(n.id) || (!n.text.trim() && keys.has(locatorKeyOf(n)))
+  )
+  try {
+    await Promise.all(targets.map((n) => invoke(CH.noteRemove, n.id)))
+    for (const n of targets) engine.unhighlight(locatorKeyOf(n))
+    await store.refreshAnnotations()
+    activeMark.value = null
+    closeSelection()
+    library.message = targets.length > 1
+      ? `已消除 ${targets.length} 处标注`
+      : targets[0].text.trim() ? '已删除笔记与划线' : '已消除划线'
+  } catch (error) {
+    library.message = `消除划线失败：${error instanceof Error ? error.message : String(error)}`
+  }
+}
+
+function clearSelectedHighlights(): void {
+  void removeHighlights(overlappingHighlights.value)
+}
+
+function removeActiveHighlight(): void {
+  if (activeNote.value) void removeHighlights([activeNote.value])
+  else if (activeMark.value) {
+    // DOM 里有划线但库里找不到记录：只撤 DOM，避免留下幽灵划线
+    engine.unhighlight(activeMark.value.key)
+    activeMark.value = null
+  }
+}
+
+async function changeHighlightColor(note: Note, color: string): Promise<void> {
+  try {
+    const key = locatorKeyOf(note)
+    // 同 key 的历史重复记录一起换色，保证重启后颜色与当前一致
+    const twins = store.notes.filter(
+      (n) => !n.text.trim() && locatorKeyOf(n) === key && n.id !== note.id
+    )
+    await Promise.all([
+      invoke(CH.noteUpdate, note.id, { color }),
+      ...twins.map((n) => invoke(CH.noteUpdate, n.id, { color }))
+    ])
+    engine.highlight(key, color)
+    await store.refreshAnnotations()
+  } catch (error) {
+    library.message = `换色失败：${error instanceof Error ? error.message : String(error)}`
+  }
+}
+
+function setActiveColor(color: string): void {
+  const note = activeNote.value
+  if (note) void changeHighlightColor(note, color)
+}
+
+function editActiveNote(): void {
+  const note = activeNote.value
+  if (!note) return
+  activeMark.value = null
+  editNote(note)
+}
+
 async function removeNote(note: Note): Promise<void> {
-  engine.unhighlight(locatorKeyOf(note))
-  await invoke(CH.noteRemove, note.id)
-  await store.refreshAnnotations()
+  await removeHighlights([note])
 }
 
 function closeSelection(): void {
@@ -752,7 +875,7 @@ function windowAction(action: 'minimize' | 'maximize' | 'close' | 'fullscreen'):
     @click.self="closeSelection"
   >
     <!-- 全屏阅读区：引擎在这里挂载自研排版 -->
-    <div ref="stageEl" class="reader-stage" />
+    <div ref="stageEl" class="reader-stage" @click="onStageClick" />
 
     <!-- 顶部 / 底部悬停触发区，平时完全隐藏 -->
     <div class="hot-zone hot-top" @mouseenter="showChrome()" />
@@ -847,8 +970,9 @@ function windowAction(action: 'minimize' | 'maximize' | 'close' | 'fullscreen'):
             <div class="anno-quote" :style="{ borderLeftColor: note.color }">{{ note.excerpt }}</div>
             <div v-if="note.text" class="anno-text">{{ note.text }}</div>
             <div class="anno-actions">
+              <span class="anno-kind">{{ note.text ? '笔记' : '划线' }}</span>
               <button class="anno-edit" @click.stop="editNote(note)">编辑</button>
-              <button class="anno-del" @click.stop="removeNote(note)">删除</button>
+              <button class="anno-del" @click.stop="removeNote(note)">{{ note.text ? '删除笔记' : '消除划线' }}</button>
             </div>
           </div>
           <div v-if="!store.notes.length" class="drawer-empty">在正文里拖选文字，即可划线、写笔记或划词翻译</div>
@@ -1086,14 +1210,43 @@ function windowAction(action: 'minimize' | 'maximize' | 'close' | 'fullscreen'):
     </transition>
 
     <!-- 选字浮动工具条 -->
-    <div v-if="selection" class="sel-bar panel" :style="{ left: `${Math.min(lastMouse.x, viewportW - 330)}px`, top: `${Math.max(64, Math.min(viewportH - 64, lastMouse.y - 54))}px` }" @click.stop>
+    <div v-if="selection" class="sel-bar panel" :style="{ left: `${Math.max(8, Math.min(lastMouse.x, viewportW - 380))}px`, top: `${Math.max(64, Math.min(viewportH - 64, lastMouse.y - 54))}px` }" @click.stop>
       <button @click="onCopy">复制</button>
       <span class="sel-divider" />
       <button v-for="color in HIGHLIGHT_COLORS" :key="color" class="color" :style="{ background: color }" title="划线" @click="addHighlight(color)" />
+      <button
+        v-if="overlappingHighlights.length"
+        class="sel-clear"
+        :title="`消除选区内的 ${overlappingHighlights.length} 处划线`"
+        @click="clearSelectedHighlights"
+      >消除划线<span v-if="overlappingHighlights.length > 1" class="sel-clear-n">{{ overlappingHighlights.length }}</span></button>
       <span class="sel-divider" />
       <button @click="openNoteEditor">笔记</button>
       <button @click="searchSelection">查找</button>
       <button class="tr-sel-btn" @click="translateSelected">翻译</button>
+    </div>
+
+    <!-- 点击已有划线：换色 / 消除 / 补写笔记 -->
+    <div
+      v-if="activeMark"
+      class="mark-bar panel"
+      :style="{ left: `${Math.max(8, Math.min(activeMark.x, viewportW - 300))}px`, top: `${Math.max(64, Math.min(viewportH - 64, activeMark.y - 54))}px` }"
+      @click.stop
+    >
+      <button
+        v-for="color in HIGHLIGHT_COLORS"
+        :key="color"
+        class="color"
+        :class="{ on: activeNote?.color === color }"
+        :style="{ background: color }"
+        title="更换划线颜色"
+        :disabled="!activeNote"
+        @click="setActiveColor(color)"
+      />
+      <span class="sel-divider" />
+      <button v-if="activeNote" @click="editActiveNote">笔记</button>
+      <button class="sel-clear" @click="removeActiveHighlight">{{ activeNote?.text.trim() ? '删除笔记与划线' : '消除划线' }}</button>
+      <button class="mark-close" title="关闭" @click="activeMark = null">✕</button>
     </div>
 
     <!-- 划词翻译结果 -->
@@ -1248,6 +1401,21 @@ kbd { font-family: inherit; opacity: 0.5; }
 .sel-bar button:hover { background: var(--r-hover); }
 .sel-bar .color { width: 20px; height: 20px; padding: 0; border-radius: 50%; }
 .sel-divider { width: 1px; height: 18px; background: var(--r-border); margin: 0 3px; }
+.mark-bar {
+  position: absolute; z-index: 46; display: flex; align-items: center; gap: 4px;
+  padding: 5px 7px; border-radius: 10px; border: 1px solid var(--r-border);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
+}
+.mark-bar button { height: 26px; padding: 0 8px; border-radius: 6px; font-size: 11px; color: inherit; white-space: nowrap; }
+.mark-bar button:hover:not(:disabled) { background: var(--r-hover); }
+.mark-bar button:disabled { opacity: 0.45; cursor: default; }
+.mark-bar .color { width: 20px; height: 20px; padding: 0; border-radius: 50%; }
+.mark-bar .color.on { outline: 2px solid var(--c-primary, #4a7fd0); outline-offset: 2px; }
+.sel-bar .sel-clear, .mark-bar .sel-clear { color: #d9534f; }
+.sel-bar .sel-clear:hover, .mark-bar .sel-clear:hover { background: rgba(217, 83, 79, 0.12); }
+.sel-clear-n { margin-left: 4px; font-size: 10px; opacity: 0.75; }
+.mark-close { opacity: 0.55; }
+.anno-kind { margin-right: auto; font-size: 10px; opacity: 0.55; }
 
 .modal-mask { position: absolute; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; }
 .modal { width: 420px; padding: 20px; border-radius: 12px; }
@@ -1372,6 +1540,7 @@ kbd { font-family: inherit; opacity: 0.5; }
   .tr-inline-bar { bottom: 64px; max-width: calc(100% - 16px); overflow-x: auto; }
   .tr-inline-status { display: none; }
   .sel-bar { max-width: calc(100% - 16px); overflow-x: auto; }
+  .mark-bar { max-width: calc(100% - 16px); overflow-x: auto; }
   .tr-pop { width: calc(100vw - 28px); max-height: 70vh; }
 }
 </style>

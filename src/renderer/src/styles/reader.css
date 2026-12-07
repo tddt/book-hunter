@@ -139,7 +139,9 @@
 .nr-article a:hover { text-decoration: underline; }
 /* padding 必须为 0：插入 <mark> 不能改变文本宽度，否则高亮会让分页漂移 */
 .nr-article mark { color: inherit; border-radius: 2px; padding: 0; }
-.nr-article mark.nr-hl { background: var(--hl-color, #ffe27a); }
+.nr-article mark.nr-hl { background: var(--hl-color, #ffe27a); cursor: pointer; }
+/* hover 只用 box-shadow，不改 padding / 宽度，避免高亮让分页几何漂移 */
+.nr-article mark.nr-hl:hover { box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.5); }
 .nr-article mark.nr-find { background: #ffd35c; box-shadow: 0 0 0 2px #ffd35c; }
 .nr-article .nr-empty { color: var(--nr-muted); text-align: center; padding-top: 30vh; }
 
