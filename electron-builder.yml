@@ -56,7 +56,14 @@ nsis:
 portable:
   artifactName: ShuLie-Portable-${version}-${arch}.${ext}
 mac:
-  target: dmg
+  icon: assets/icon.icns
+  # zip 便于未签名应用绕过 Gatekeeper 后直接解压使用，也是后续自动更新的载体
+  target:
+    - dmg
+    - zip
+  artifactName: ShuLie-${version}-${arch}.${ext}
 linux:
+  icon: assets/icon.png
   target: AppImage
+  artifactName: ShuLie-${version}-${arch}.${ext}
   category: Office

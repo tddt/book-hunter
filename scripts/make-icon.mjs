@@ -214,4 +214,33 @@ for (const { size, data } of images) {
 mkdirSync(dirname(outFile), { recursive: true })
 writeFileSync(outFile, Buffer.concat([dir, ...entries, ...images.map((i) => i.data)]))
 console.log(`[make-icon] ${outFile}  ${SIZES.join('/')} px`)
-console.log('[make-icon] 注意：请勿把此文件放进 build/（buildResources），否则会触发 rcedit 改写 exe')
+
+// ---------- Linux PNG 图标（electron-builder 要求 >= 256px） ----------
+const pngFile = join(root, 'assets', 'icon.png')
+writeFileSync(pngFile, renderPng(512))
+console.log(`[make-icon] ${pngFile}  512 px`)
+
+// ---------- macOS ICNS 图标 ----------
+// ICNS = "icns" + uint32BE(total) + 若干 (type + uint32BE(8 + data.length) + PNG)。
+// ic07/ic08/ic09 分别是 128/256/512px 的 PNG 块；electron-builder 要求 >= 512px。
+// 纯 Node 构造，无需 iconutil，因此在 Windows / Linux 上也能生成。
+const ICNS_TYPES = [
+  ['ic07', 128],
+  ['ic08', 256],
+  ['ic09', 512]
+]
+const icnsChunks = ICNS_TYPES.map(([type, size]) => {
+  const data = renderPng(size)
+  const head = Buffer.alloc(8)
+  head.write(type, 0, 4, 'ascii')
+  head.writeUInt32BE(8 + data.length, 4)
+  return Buffer.concat([head, data])
+})
+const icnsHead = Buffer.alloc(8)
+icnsHead.write('icns', 0, 4, 'ascii')
+icnsHead.writeUInt32BE(8 + icnsChunks.reduce((n, c) => n + c.length, 0), 4)
+const icnsFile = join(root, 'assets', 'icon.icns')
+writeFileSync(icnsFile, Buffer.concat([icnsHead, ...icnsChunks]))
+console.log(`[make-icon] ${icnsFile}  ${ICNS_TYPES.map(([, s]) => s).join('/')} px`)
+
+console.log('[make-icon] 注意：请勿把这些文件放进 build/（buildResources），否则会触发 rcedit 改写 exe')

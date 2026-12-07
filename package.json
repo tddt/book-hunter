@@ -1,7 +1,7 @@
 {
   "name": "epub-hunter",
   "productName": "书猎",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "本地多格式电子书全文搜索与沉浸式阅读器（EPUB / MOBI / AZW3 / PDF / TXT）",
   "main": "./out/main/index.js",
   "author": "zhaocai",
