@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { CH, highlightHtml, invoke } from '../api'
 import AppIcon from '../components/AppIcon.vue'
-import { FONT_FAMILIES, HIGHLIGHT_COLORS, READER_THEMES } from '@shared/constants'
+import { FONT_FAMILIES, HIGHLIGHT_COLORS, READER_THEMES, underlineColor } from '@shared/constants'
 import { useSettingsStore } from '../stores/settings'
 import { useReaderStore } from '../stores/reader'
 import { useLibraryStore } from '../stores/library'
@@ -521,7 +521,8 @@ function editNote(note: Note): void {
     locator: loc,
     excerpt: note.excerpt,
     text: note.text,
-    color: note.color || HIGHLIGHT_COLORS[0]
+    // 旧版背景色板升级为笔色，编辑保存后自然迁移，抽屉色条与正文线色一致
+    color: underlineColor(note.color || HIGHLIGHT_COLORS[0])
   }
 }
 
@@ -967,7 +968,7 @@ function windowAction(action: 'minimize' | 'maximize' | 'close' | 'fullscreen'):
 
         <div v-else-if="store.drawer === 'note'" class="drawer-scroll">
           <div v-for="note in store.notes" :key="note.id" class="anno-item" @click="openAt(note)">
-            <div class="anno-quote" :style="{ borderLeftColor: note.color }">{{ note.excerpt }}</div>
+            <div class="anno-quote" :style="{ borderLeftColor: underlineColor(note.color) }">{{ note.excerpt }}</div>
             <div v-if="note.text" class="anno-text">{{ note.text }}</div>
             <div class="anno-actions">
               <span class="anno-kind">{{ note.text ? '笔记' : '划线' }}</span>
@@ -1213,7 +1214,7 @@ function windowAction(action: 'minimize' | 'maximize' | 'close' | 'fullscreen'):
     <div v-if="selection" class="sel-bar panel" :style="{ left: `${Math.max(8, Math.min(lastMouse.x, viewportW - 380))}px`, top: `${Math.max(64, Math.min(viewportH - 64, lastMouse.y - 54))}px` }" @click.stop>
       <button @click="onCopy">复制</button>
       <span class="sel-divider" />
-      <button v-for="color in HIGHLIGHT_COLORS" :key="color" class="color" :style="{ background: color }" title="划线" @click="addHighlight(color)" />
+      <button v-for="color in HIGHLIGHT_COLORS" :key="color" class="color" :style="{ background: color }" title="下划线颜色" @click="addHighlight(color)" />
       <button
         v-if="overlappingHighlights.length"
         class="sel-clear"
@@ -1237,9 +1238,9 @@ function windowAction(action: 'minimize' | 'maximize' | 'close' | 'fullscreen'):
         v-for="color in HIGHLIGHT_COLORS"
         :key="color"
         class="color"
-        :class="{ on: activeNote?.color === color }"
+        :class="{ on: activeNote && underlineColor(activeNote.color) === color }"
         :style="{ background: color }"
-        title="更换划线颜色"
+        title="更换下划线颜色"
         :disabled="!activeNote"
         @click="setActiveColor(color)"
       />

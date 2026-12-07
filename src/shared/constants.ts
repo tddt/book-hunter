@@ -45,7 +45,20 @@ export const COLOR_PALETTE = [
   '#4a90d9', '#6c6ed8', '#a565c9', '#d4679b', '#7b8794'
 ] as const
 
-export const HIGHLIGHT_COLORS = ['#ffe27a', '#b7e6a1', '#a9d8f5', '#f7b6c2', '#d9c2f0'] as const
+/**
+ * 划线笔色。划线以文字下划线呈现，颜色是「笔」而不是背景，
+ * 因此需要中等亮度、足够饱和，在素纸/羊皮纸/护眼/水墨与夜读主题上都看得清。
+ */
+export const HIGHLIGHT_COLORS = ['#e0a020', '#4fae72', '#3d90d9', '#e0678a', '#a273dd'] as const
+
+/** 旧版以背景色高亮时用的浅色板，仅用于将历史标注映射到对应的新笔色 */
+const LEGACY_HIGHLIGHT_COLORS = ['#ffe27a', '#b7e6a1', '#a9d8f5', '#f7b6c2', '#d9c2f0'] as const
+
+/** 把存档里的颜色规范化为当前笔色：旧浅色按色相对应升级，未知颜色原样保留 */
+export function underlineColor(color: string): string {
+  const i = LEGACY_HIGHLIGHT_COLORS.indexOf(color as (typeof LEGACY_HIGHLIGHT_COLORS)[number])
+  return i >= 0 ? HIGHLIGHT_COLORS[i] : color || HIGHLIGHT_COLORS[0]
+}
 
 export const STATUS_LABEL: Record<string, string> = {
   unread: '未读',

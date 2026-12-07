@@ -137,11 +137,25 @@
 .nr-article a { color: var(--nr-link); text-decoration: none; }
 .nr-article a.nr-internal, .nr-article a.nr-external { cursor: pointer; }
 .nr-article a:hover { text-decoration: underline; }
-/* padding 必须为 0：插入 <mark> 不能改变文本宽度，否则高亮会让分页漂移 */
+/* padding 必须为 0：插入 <mark> 不能改变文本宽度，否则划线会让分页漂移 */
 .nr-article mark { color: inherit; border-radius: 2px; padding: 0; }
-.nr-article mark.nr-hl { background: var(--hl-color, #ffe27a); cursor: pointer; }
-/* hover 只用 box-shadow，不改 padding / 宽度，避免高亮让分页几何漂移 */
-.nr-article mark.nr-hl:hover { box-shadow: 0 0 0 2px rgba(128, 128, 128, 0.5); }
+/* 划线 = 文字下划线。text-decoration 是纯绘制，不改变盒模型、行高与多列分页几何；
+   skip-ink:none 让线连续穿过中英文字符的下降部，更接近手写划线。 */
+.nr-article mark.nr-hl {
+  background: transparent;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--hl-color, #e0a020);
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+/* hover 只加粗下划线 + box-shadow 提示，不改 padding / 宽度，避免分页几何漂移 */
+.nr-article mark.nr-hl:hover {
+  text-decoration-thickness: 3px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--hl-color, #e0a020) 35%, transparent);
+}
 .nr-article mark.nr-find { background: #ffd35c; box-shadow: 0 0 0 2px #ffd35c; }
 .nr-article .nr-empty { color: var(--nr-muted); text-align: center; padding-top: 30vh; }
 

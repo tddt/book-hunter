@@ -1,4 +1,4 @@
-import { READER_THEMES } from '@shared/constants'
+import { READER_THEMES, underlineColor } from '@shared/constants'
 import type { ReaderLocator, ReaderSettings, TocItem } from '@shared/types'
 import { loadReaderDocument, type ReaderDocument } from './document'
 import {
@@ -805,7 +805,8 @@ export class NativeReaderEngine implements IReaderEngine {
         const mark = document.createElement('mark')
         mark.className = className
         if (key) mark.dataset.key = key
-        if (color) mark.style.setProperty('--hl-color', color)
+        // 统一走笔色规范化：历史存档里的旧浅色也能显示为清晰的下划线
+        if (color) mark.style.setProperty('--hl-color', underlineColor(color))
         range.surroundContents(mark)
       } catch {
         /* 选区跨节点边界，跳过该片段 */
