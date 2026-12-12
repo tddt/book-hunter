@@ -30,7 +30,13 @@
   background: var(--nr-bg);
   color: var(--nr-fg);
   --nr-vpad: 28px;
+  /* 分页模式把触摸手势交给引擎：否则 WebView 会把水平滑动判成
+     滚动 / overscroll 并发出 pointercancel，滑动翻页收不到完整事件。
+     touch-action 只作用于触摸设备，桌面滚轮、热区点击、划词选区不受影响。 */
+  touch-action: none;
 }
+/* 滚动模式保留原生垂直滚动，此时引擎不接管水平手势 */
+.nr-root.nr-scrolled { touch-action: pan-y; }
 .nr-stage { position: absolute; inset: 0; }
 .nr-sheet {
   position: absolute;
@@ -216,6 +222,13 @@
 .nr-prev { left: 0; }
 .nr-next { right: 0; }
 .nr-root.nr-scrolled .nr-zone { pointer-events: none; }
+
+/* 窄屏时版心几乎占满宽度，几何算出的侧边热区只剩十几 px，手指点不中。
+   给最小可点宽度；正文起点在「版心边缘 + 页边距」之后（默认 36px），
+   36px 热区不会盖住文字。 */
+@media (max-width: 640px) {
+  .nr-zone { min-width: 36px; }
+}
 
 /* 滚动条：细且不抢视觉 */
 .nr-root.nr-scrolled .nr-flow::-webkit-scrollbar { width: 6px; }

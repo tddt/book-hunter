@@ -3,18 +3,20 @@
  *
  * 前置：
  *   npm run preview                   # 127.0.0.1:4173
- *   chrome --headless=new --remote-debugging-port=9223 <preview url>
+ *   chrome --headless=new --remote-debugging-port=27777 <preview url>
+ *          （避开 Windows TCP 排除端口段 9184-9283）
  *
  * 覆盖：桥接形状 -> app:ready -> Vue 挂载 -> 导入 EPUB -> 解析/封面 ->
- *       阅读字节与正文缓存 -> 全文检索 -> 阅读页渲染 -> 窄屏 tabbar -> 深色主题。
- * 桌面版源码零改动，全部断言走 window.api 的 57 通道契约。
+ *       阅读字节与正文缓存 -> 全文检索 -> 阅读页渲染 -> 窄屏 tabbar -> 深色主题 ->
+ *       触控滑动翻页 / 滚轮与热区回归。
+ * 桌面与移动端共用同一阅读引擎，手势分支只对 pointerType==='touch' 生效。
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const CDP = process.env['CDP_PORT'] || '9223'
+const CDP = process.env['CDP_PORT'] || '27777'
 const APP_URL = process.env['APP_URL'] || 'http://127.0.0.1:4173/'
 const fixture = readFileSync(path.join(HERE, 'fixtures/minimal.epub')).toString('base64')
 
@@ -198,6 +200,101 @@ async function main() {
   } catch (error) {
     results.push({ name: '冷启动深色首帧（无白闪）', pass: false, value: String(error.message || error) })
   }
+
+  // ---- 触控滑动翻页：用 CDP 派发真实 touch 事件，等价于真机手指 ----
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+  await evaluate(`
+    if (!document.querySelector('.nr-article')) {
+      const id = (await window.api.invoke('library:list')).books[0].id;
+      location.hash = '#/reader/' + id;
+      await new Promise(r => setTimeout(r, 1800));
+    }
+    return true
+  `)
+  await sleep(600)
+
+  const readPos = () => evaluate(`
+    const flow = document.querySelector('.nr-flow');
+    const zone = document.querySelector('.nr-next');
+    const label = [...document.querySelectorAll('.muted')]
+      .map(e => e.textContent || '').find(t => t.includes('第 ')) || '';
+    return {
+      transform: flow?.style.transform || '',
+      label,
+      touchAction: document.querySelector('.nr-root')
+        ? getComputedStyle(document.querySelector('.nr-root')).touchAction : '',
+      zoneWidth: zone ? Math.round(zone.getBoundingClientRect().width) : 0,
+      hasArticle: !!document.querySelector('.nr-article')
+    }
+  `)
+  const swipe = async (fromX, toX, fromY = 420, toY = 420, steps = 6) => {
+    await send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: fromX, y: fromY, id: 1 }]
+    })
+    for (let i = 1; i <= steps; i += 1) {
+      await send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{
+          x: fromX + (toX - fromX) * i / steps,
+          y: fromY + (toY - fromY) * i / steps,
+          id: 1
+        }]
+      })
+      await sleep(16)
+    }
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sleep(480)
+  }
+
+  const before = await readPos()
+  results.push({
+    name: '触控环境就绪（touch-action / 窄屏热区）',
+    pass: before.hasArticle && before.touchAction === 'none' && before.zoneWidth >= 30,
+    value: before
+  })
+
+  await swipe(320, 90)
+  const afterNext = await readPos()
+  results.push({
+    name: '左滑 -> 下一页',
+    pass: afterNext.transform !== before.transform,
+    value: { before: before.transform, after: afterNext.transform, label: afterNext.label }
+  })
+
+  await swipe(90, 320)
+  const afterPrev = await readPos()
+  results.push({
+    name: '右滑 -> 回上一页',
+    pass: afterPrev.transform === before.transform,
+    value: { before: before.transform, after: afterPrev.transform, label: afterPrev.label }
+  })
+
+  await swipe(200, 178)                 // 22px 短滑，低于阈值
+  await swipe(200, 200, 300, 520)      // 垂直滑，水平分量不足
+  const afterNoise = await readPos()
+  results.push({
+    name: '短滑 / 垂直滑不误翻页',
+    pass: afterNoise.transform === before.transform,
+    value: { before: before.transform, after: afterNoise.transform }
+  })
+
+  await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 195, y: 420, deltaX: 0, deltaY: 120 })
+  await sleep(480)
+  const afterWheel = await readPos()
+  results.push({
+    name: '滚轮翻页未回归',
+    pass: afterWheel.transform !== before.transform,
+    value: { before: before.transform, after: afterWheel.transform }
+  })
+
+  await evaluate(`document.querySelector('.nr-prev')?.click(); return true`)
+  await sleep(480)
+  const afterZone = await readPos()
+  results.push({
+    name: '左右热区点击未回归',
+    pass: afterZone.transform === before.transform,
+    value: { before: before.transform, after: afterZone.transform, zoneWidth: before.zoneWidth }
+  })
 
   console.log('\n===== 书猎 Android Web 产物冒烟测试 =====')
   let failed = 0

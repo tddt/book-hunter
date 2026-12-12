@@ -39,6 +39,12 @@ interface Annotation {
   color: string
 }
 
+/** 触摸滑动翻页阈值：水平位移 ≥44 CSS px、明显大于垂直位移，且一次手势只翻一页 */
+const SWIPE_MIN_DX = 44
+const SWIPE_AXIS_RATIO = 1.3
+const SWIPE_MAX_MS = 1200
+const SWIPE_LOCK_MS = 320
+
 const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v))
 const el = (tag: string, cls: string): HTMLDivElement => {
   const node = document.createElement(tag) as HTMLDivElement
@@ -81,6 +87,10 @@ export class NativeReaderEngine implements IReaderEngine {
   private primaryLabel = '译文'
   private secondaryLabel = ''
   private wheelLock = false
+  /** 触摸滑动手势状态：仅 pointerType==='touch' 时写入，鼠标拖拽留给划词选区 */
+  private touchGesture: { id: number; x: number; y: number; t: number } | null = null
+  /** 滑动后浏览器可能仍合成 click，短时屏蔽左右热区，避免一次手势翻两页 */
+  private suppressZoneClickUntil = 0
   private layoutTimer = 0
   private disposers: Array<() => void> = []
 
@@ -173,6 +183,7 @@ export class NativeReaderEngine implements IReaderEngine {
         void this.goToChapter(Number(link.dataset.chapter || 0), link.dataset.anchor)
         return
       }
+      if (Date.now() < this.suppressZoneClickUntil) return
       if (target.closest('.nr-prev')) void this.prev()
       else if (target.closest('.nr-next')) void this.next()
     }
@@ -189,12 +200,56 @@ export class NativeReaderEngine implements IReaderEngine {
     }
     const onKey = (event: KeyboardEvent): void => this.hooks.onKey?.(event.key)
 
+    /**
+     * 触控滑动翻页（移动端适配）。桌面滚轮 / 左右热区 / 键盘之外，WebView 里手指
+     * 滑动不会生成 wheel，必须由引擎自己接管。只处理 pointerType==='touch'：
+     * 鼠标拖拽仍是划词选区，桌面行为零变化；scrolled 模式交给原生垂直滚动。
+     * 不调用 preventDefault，否则 WebView 不再合成 click，热区与长按选字都会失效。
+     */
+    const clearGesture = (event: PointerEvent): void => {
+      if (!this.touchGesture || event.pointerId !== this.touchGesture.id) return
+      this.touchGesture = null
+      try {
+        if (this.root.hasPointerCapture(event.pointerId)) this.root.releasePointerCapture(event.pointerId)
+      } catch {
+        /* 部分 WebView 不支持 pointer capture，忽略即可 */
+      }
+    }
+    const onPointerDown = (event: PointerEvent): void => {
+      if (event.pointerType !== 'touch' || this.settings.pageMode === 'scrolled') return
+      if (this.touchGesture) return
+      this.touchGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, t: Date.now() }
+      try {
+        this.root.setPointerCapture(event.pointerId)
+      } catch {
+        /* capture 失败时仍可靠 window 上的 pointerup 收尾 */
+      }
+    }
+    const onPointerUp = (event: PointerEvent): void => {
+      const start = this.touchGesture
+      if (!start || event.pointerId !== start.id) return
+      clearGesture(event)
+      if (this.wheelLock || Date.now() - start.t > SWIPE_MAX_MS) return
+      const dx = event.clientX - start.x
+      const dy = event.clientY - start.y
+      if (Math.abs(dx) < SWIPE_MIN_DX || Math.abs(dx) < Math.abs(dy) * SWIPE_AXIS_RATIO) return
+      this.wheelLock = true
+      window.setTimeout(() => (this.wheelLock = false), SWIPE_LOCK_MS)
+      this.suppressZoneClickUntil = Date.now() + SWIPE_LOCK_MS + 40
+      // 复用既有翻页路径，动画 / 跨章 / 进度全部与滚轮一致
+      if (dx < 0) void this.next()
+      else void this.prev()
+    }
+
     this.root.addEventListener('wheel', onWheel, { passive: false })
     this.root.addEventListener('click', onClick)
     document.addEventListener('mouseup', onSelectEnd)
     document.addEventListener('keyup', onSelectEnd)
     this.flow.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('keydown', onKey)
+    this.root.addEventListener('pointerdown', onPointerDown, { passive: true })
+    window.addEventListener('pointerup', onPointerUp, { passive: true })
+    window.addEventListener('pointercancel', clearGesture, { passive: true })
 
     this.disposers.push(
       () => this.root.removeEventListener('wheel', onWheel),
@@ -202,7 +257,10 @@ export class NativeReaderEngine implements IReaderEngine {
       () => document.removeEventListener('mouseup', onSelectEnd),
       () => document.removeEventListener('keyup', onSelectEnd),
       () => this.flow.removeEventListener('scroll', onScroll),
-      () => window.removeEventListener('keydown', onKey)
+      () => window.removeEventListener('keydown', onKey),
+      () => this.root.removeEventListener('pointerdown', onPointerDown),
+      () => window.removeEventListener('pointerup', onPointerUp),
+      () => window.removeEventListener('pointercancel', clearGesture)
     )
   }
 
