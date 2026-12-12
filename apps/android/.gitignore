@@ -4,7 +4,9 @@ www/
 node_modules/
 *.log
 
-# 签名材料绝不入库
+# 签名材料绝不入库（正式发布密钥）
 *.jks
 *.keystore
 *.p12
+# 唯一例外：公开的 debug 密钥，用于让所有 CI 产物签名一致、可覆盖安装
+!android/app/debug.keystore
