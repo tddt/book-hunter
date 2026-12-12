@@ -5,13 +5,16 @@
 #
 # 触发：
 #   1) 在 Actions 页面手动 Run workflow
-#   2) 推送涉及 Web 层或 Android 工程的改动
+#   2) main 分支上推送涉及 Web 层或 Android 工程的改动
+# 注意：paths 过滤对 tag push 不生效，所以必须显式限定 branches: [main]，
+#       否则每次新建 Release tag 都会白白再跑一次 APK 构建。
 # 产物：Actions 页面的 shulie-android-debug 制品（ShuLie-2.3.1-android-debug.apk）
 name: Android APK
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'apps/android/**'
       - 'src/renderer/**'
