@@ -177,6 +177,8 @@ library.json (AppSettings.theme)  ──权威值
 
 **边界**：这是 Electron 桌面应用，此处「手机端」指 **窗口收窄到手机尺寸（≤640px）时的响应式布局与触屏点击区**（按钮 ≥38px、去点击高亮、惯性滚动），不包含 Android / iOS 打包、触摸手势翻页或移动端文件系统适配；翻页仍用现有左右热区、滚轮与键盘，窄屏下热区随版心自动收缩。
 
+> **2026-12-12 更新**：以上是 2.3 阶段（桌面）的历史边界。此后已新增 `apps/android/`（Capacitor 8）Android 预览版，触控滑动翻页、阅读页全屏与浏览器适配层的实现见 `apps/android/vite.config.ts`、`apps/android/src/shims/`、仓库 README「Android 版」章节及 `.github/workflows/android.yml`；桌面行为保持不变。
+
 **实机截图**：`<项目外运行目录>\验证截图\` 下留存 4 张真实 GUI 截图（深色手机宽度 480px、深色启动屏 v2.3.0、浅色桌面 1320px 回归、标题栏一键换肤深色）。验证细节见第八节。
 
 ---

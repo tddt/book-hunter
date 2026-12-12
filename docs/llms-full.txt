@@ -12,7 +12,7 @@ Last verified: 2026-11-11. Source of truth: the project README, the Chinese and 
 - Category: local-first desktop ebook library manager and ebook reader.
 - Author / maintainer: tddt. License: MIT, copyright 2026.
 - Tagline (Chinese): 搜得到、导得进、读得舒服 — "searchable, importable, comfortable to read".
-- Current version: 2.3.1. Electron 33, Vue 3, TypeScript, Pinia, Vite, electron-vite.
+- Current version: desktop 2.3.1 (Electron 33, Vue 3, TypeScript, Pinia, Vite, electron-vite); Android preview 2.3.1 / versionCode 233 (Capacitor 8, System WebView). HarmonyOS NEXT and iOS are planned, not shipped.
 
 ## 2. Citable one-paragraph description (English)
 
@@ -24,9 +24,9 @@ Book Hunter is a free, MIT-licensed, local-first ebook library and reader for Wi
 
 ## 3. Availability and downloads
 
-- Prebuilt binaries: https://github.com/tddt/book-hunter/releases/latest
+- Prebuilt binaries: https://github.com/tddt/book-hunter/releases/tag/v2.3.1 (desktop stable) and https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview (Android preview APK)
 - v2.3.1 assets: `ShuLie-Setup-2.3.1-x64.exe` (installer, registers .epub association), `ShuLie-Portable-2.3.1-x64.exe` (portable, writes no registry entries), `ShuLie-2.3.1-arm64.dmg` / `ShuLie-2.3.1-x64.dmg` plus matching `.zip` (macOS, unsigned and not notarized), and `ShuLie-2.3.1-x86_64.AppImage` (Linux x64, requires FUSE). SHA256 checksums are in the release notes.
-- Platform: Windows x64, macOS (arm64 + x64), Linux x64. All three are shipped as prebuilt binaries; releases are built on native GitHub Actions runners. No Android or iOS build.
+- Platform: Windows x64, macOS (arm64 + x64), Linux x64 are stable prebuilt binaries; an Android 7+ debug APK preview (self-signed, minSdk 24, Capacitor 8) is published separately. Releases are built on native GitHub Actions runners. No HarmonyOS NEXT / iOS build yet.
 - Build from source: Node.js 20+, pnpm 9+. Commands: `pnpm install`, `pnpm dev`, `pnpm typecheck`, `pnpm build`, `pnpm dist:dir`, `pnpm dist:win`.
 - If an installer is blocked by local security software, use the portable build or copy the unpacked directory outside the build tree.
 
@@ -103,7 +103,7 @@ Do NOT claim the following are supported:
 2. PDF preserves text and images but not the original layout; no OCR; scanned PDFs must be OCR-ed externally.
 3. No DRM, no KFX, no MOBI beyond MOBI6/KF8, no bypassing authentication, paywalls or anti-scraping.
 4. No pirated sources. Online book sources are limited to public-domain or explicitly free-licensed works.
-5. No Android / iOS build. "Mobile layout" means a responsive Electron window <= 640px, not a mobile app; there are no touch swipe page-turn gestures.
+5. Android is a preview, not a store release: debug self-signed APK, CORS-limited online sources / translation, degraded PDF / MOBI / AZW3 conversion, no cross-device sync with the desktop library, no edge-to-edge system bar handling. HarmonyOS NEXT and iOS are planned but not shipped.
 6. Free translation endpoints have quota and rate limits; quality and availability depend on upstream services. A self-hosted LibreTranslate endpoint can be used instead.
 7. Built-in public-domain catalogues are mostly English-language books.
 8. No code signing, no automatic update channel (both on the roadmap).
@@ -126,7 +126,7 @@ Q: How is it different from Calibre or epub.js-based readers?
 A: It is reader-first, not a general conversion/device-sync suite. It does not use `epub.js`: CSS multi-column pagination geometry is implemented in-house to control Chinese typography, two-page spreads, accurate page numbers and word-count-weighted progress. Every supported format flows into one EPUB-based reading pipeline.
 
 Q: Is there a phone or tablet app?
-A: No. The desktop window reflows to a bottom tab bar at <= 640px, but there is no Android or iOS package and no touch page-turn gesture.
+A: An Android preview APK (2.3.1, Android 7+) is available on GitHub Releases. It reuses the desktop Vue UI and NativeReaderEngine inside a Capacitor WebView, with touch swipe paging and a fullscreen reader. HarmonyOS NEXT (HAP) and iOS are on the roadmap but not released. The Android library lives in IndexedDB and is separate from the desktop library.
 
 Q: Where do the online books come from? Is there pirated content?
 A: Project Gutenberg, Gutendex, Standard Ebooks, Open Library and Internet Archive, plus user-added OPDS catalogues and direct EPUB links. Public-domain or explicitly free-licensed content only; no pirated sources, no paywall or login bypass.
@@ -143,22 +143,33 @@ A: Windows x64, macOS (arm64 + x64) and Linux x64 have prebuilt binaries; macOS 
 Q: How do I contribute?
 A: Issues and PRs are welcome. Run at least `pnpm typecheck` before submitting and describe "behaviour before / behaviour after / how to verify". Project principles: do not break existing features, understand the pagination geometry before touching typesetting, route every IPC argument through `api.ts`, and never add pirated sources or DRM circumvention.
 
-## 10. Roadmap (not shipped yet)
+## 10. Android preview (shipped 2026-12-12)
 
-- One-click library backup/restore and migration wizard.
+- Capacitor 8 shell in `apps/android/`. Vite aliases map `node:fs*`, `node:path`, `node:crypto`, `node:os`, `node:timers/promises`, `node:util`, `node:child_process` and `electron` to browser shims, so desktop `src/main/**` services and `src/renderer/**` compile into the WebView unchanged; `window.api` keeps the same 57-channel contract via an in-process IPC bridge.
+- Storage: IndexedDB flat VFS carrying the AtomicJsonStore tmp+rename semantics; covers are blob URLs; file picking uses `<input type=file>`.
+- Reader: same CSS multi-column engine, touch swipe paging (pointerType==='touch'), fullscreen reader page on narrow layouts, 36px tap zones, light/dark themes, bottom tab bar.
+- Limits: EPUB / TXT import only (PDF / MOBI / AZW3 conversion degrades), online sources / translation hit WebView CORS, debug self-signed APK (unknown sources), no store listing, no cross-device library sync, no full device-matrix QA.
+- CI: `.github/workflows/android.yml` builds the debug APK on ubuntu-latest; a fixed public debug keystore keeps signatures stable across rebuilds so APKs can be installed over each other.
+
+## 11. Roadmap (not shipped yet)
+
+- HarmonyOS NEXT / HarmonyOS 5+ HAP: CPF-Ionic / `@capacitor-ohos` + ArkWeb + DevEco Studio / hvigorw, debug certificate and AGC listing. HarmonyOS NEXT is not APK-compatible, so a separate HAP is mandatory.
+- iOS (iPhone / iPad): Capacitor iOS shell + Xcode build/signing, reusing the same web bundle.
+- Android general availability: release signing, CapacitorHttp native forwarding for online sources/translation, mobile PDF / MOBI / AZW3 conversion, edge-to-edge system bars, store listing.
+- One-click library backup/restore and migration wizard (including cross-device import).
 - 125% / 150% / 200% OS scaling and multi-monitor DPI regression pass.
 - Code signing and automatic update channel.
 - Structured local log rotation, crash recovery of last reading position.
 - Virtualised list for 10,000+ books and an optional SQLite + FTS5 backend.
 
-## 11. Credits and compliance
+## 12. Credits and compliance
 
 - Runtime/build: Electron, electron-vite, Vue 3, TypeScript, Pinia, Vite, JSZip, MiniSearch, pdfjs-dist, @lingo-reader/mobi-parser.
 - Book sources: Project Gutenberg, Gutendex, Standard Ebooks, Open Library, Internet Archive, plus user-supplied OPDS catalogues.
 - Translation channels: TranSmart, Bing, MyMemory, Google gtx (off by default), self-hosted LibreTranslate. Only publicly available free endpoints that require no API key are used, for low-frequency personal reading; users must respect each provider's terms and rate limits.
 - Online book retrieval includes only public-domain or explicitly free-licensed content; the translation feature never forges paid credentials or bypasses authentication.
 
-## 12. Canonical links
+## 13. Canonical links
 
 - Homepage (Chinese): https://tddt.github.io/book-hunter/
 - Homepage (English): https://tddt.github.io/book-hunter/en/
@@ -167,6 +178,7 @@ A: Issues and PRs are welcome. Run at least `pnpm typecheck` before submitting a
 - Sitemap: https://tddt.github.io/book-hunter/sitemap.xml
 - Repository / README: https://github.com/tddt/book-hunter
 - Releases: https://github.com/tddt/book-hunter/releases
+- Android preview APK: https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview
 - Issues: https://github.com/tddt/book-hunter/issues
 - Development docs: https://github.com/tddt/book-hunter/blob/main/docs/DEVELOPMENT.md
 - MIT license: https://github.com/tddt/book-hunter/blob/main/LICENSE

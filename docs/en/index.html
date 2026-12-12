@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Book Hunter — Local-first EPUB/MOBI/AZW3/PDF/TXT Reader for Windows, macOS & Linux</title>
-<meta name="description" content="Book Hunter (书猎) is a free, MIT-licensed, local-first ebook library and reader for Windows, macOS and Linux. Import EPUB, MOBI, AZW3, PDF and TXT into one EPUB pipeline with a home-grown typesetting engine, full-text search and inline bilingual translation. No account, all data on disk.">
+<title>Book Hunter — Local-first EPUB/MOBI/AZW3/PDF/TXT Reader for Windows, macOS, Linux & Android</title>
+<meta name="description" content="Book Hunter (书猎) is a free, MIT-licensed, local-first ebook library and reader for Windows, macOS and Linux, with an Android preview APK sharing the same UI and home-grown typesetting engine. Import EPUB, MOBI, AZW3, PDF and TXT into one EPUB pipeline with full-text search, inline bilingual translation and touch swipe paging. HarmonyOS NEXT and iOS builds are planned. No account, all data on disk.">
 <meta name="author" content="tddt">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
 <link rel="canonical" href="https://tddt.github.io/book-hunter/en/">
@@ -15,8 +15,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Book Hunter">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Book Hunter — A local-first ebook library and reader for Windows, macOS & Linux">
-<meta property="og:description" content="Five formats, one reading experience. Home-grown typesetting, full-text search that jumps to the page, and inline bilingual translation. No account, no cloud.">
+<meta property="og:title" content="Book Hunter — A local-first ebook library and reader for Windows, macOS, Linux & Android">
+<meta property="og:description" content="Five formats, one reading experience. Home-grown typesetting, full-text search that jumps to the page, inline bilingual translation, and touch swipe paging. Desktop stable build plus an Android preview APK; HarmonyOS NEXT and iOS are planned.">
 <meta property="og:url" content="https://tddt.github.io/book-hunter/en/">
 <meta property="og:image" content="https://tddt.github.io/book-hunter/social-preview.png">
 <meta property="og:image:type" content="image/png">
@@ -202,16 +202,16 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
       "@id": "https://tddt.github.io/book-hunter/en/#app",
       "name": "Book Hunter",
       "alternateName": ["书猎", "ShuLie"],
-      "description": "A free, MIT-licensed, local-first ebook library and reader for Windows, macOS and Linux. EPUB, MOBI, AZW3, PDF and TXT are normalised into standard EPUB on import and share one home-grown CSS multi-column typesetting engine, page-accurate full-text search and inline paragraph-aligned bilingual translation. No account and no cloud service; all data stays on disk.",
+      "description": "A free, MIT-licensed, local-first ebook library and reader. Stable desktop builds cover Windows, macOS and Linux; an Android preview APK reuses the same Vue UI and home-grown CSS multi-column reader engine, with touch swipe paging. HarmonyOS NEXT and iOS builds are planned but not shipped. EPUB, MOBI, AZW3, PDF and TXT are normalised into standard EPUB on import and share one home-grown CSS multi-column typesetting engine, page-accurate full-text search and inline paragraph-aligned bilingual translation. No account and no cloud service; all data stays on disk.",
       "url": "https://tddt.github.io/book-hunter/en/",
       "sameAs": ["https://github.com/tddt/book-hunter", "https://tddt.github.io/book-hunter/"],
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "Ebook library manager and reader",
-      "operatingSystem": "Windows 10/11 (x64), macOS (arm64/x64), Linux (x64)",
+      "operatingSystem": "Windows 10/11 (x64), macOS (arm64/x64), Linux (x64), Android 7+ (APK preview)",
       "softwareVersion": "2.3.1",
-      "dateModified": "2026-12-07",
-      "downloadUrl": "https://github.com/tddt/book-hunter/releases/latest",
-      "installUrl": "https://github.com/tddt/book-hunter/releases/tag/v2.3.1",
+      "dateModified": "2026-12-12",
+      "downloadUrl": "https://github.com/tddt/book-hunter/releases",
+      "installUrl": "https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview",
       "license": "https://opensource.org/licenses/MIT",
       "isAccessibleForFree": true,
       "inLanguage": ["en", "zh-CN"],
@@ -238,7 +238,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
         "price": "0",
         "priceCurrency": "USD",
         "availability": "https://schema.org/InStock",
-        "url": "https://github.com/tddt/book-hunter/releases/latest"
+        "url": "https://github.com/tddt/book-hunter/releases"
       }
     },
     {
@@ -269,7 +269,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
         {
           "@type": "Question",
           "name": "Is there an Android or iOS app?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. At a window width of 640px or less the interface switches to a bottom tab bar, but there is no mobile package and no touch swipe-to-turn gesture. Windows x64, macOS (arm64/x64) and Linux x64 are shipped as prebuilt binaries." }
+          "acceptedAnswer": { "@type": "Answer", "text": "An Android preview APK (2.3.1, debug self-signed, Android 7+) is available on GitHub Releases. It shares the desktop Vue UI and home-grown CSS multi-column reader engine, and supports touch swipe paging, a fullscreen reader, a local IndexedDB library and full-text search. Online book downloads and translation are CORS-limited in the WebView, PDF / MOBI / AZW3 conversion is degraded, and the Android library does not sync with the desktop one. HarmonyOS NEXT (HAP) and iOS builds are on the roadmap but are not released." }
         },
         {
           "@type": "Question",
@@ -297,6 +297,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
       <a href="#engine">Engine</a>
       <a href="#shots">Screenshots</a>
       <a href="#limits">Limits</a>
+      <a href="#platforms">Platforms</a>
       <a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn-ghost btn-sm" href="../" hreflang="zh-CN" lang="zh-CN">中文</a>
@@ -309,11 +310,12 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow light">MIT open source · Local-first · Windows / macOS / Linux</span>
+        <span class="eyebrow light">MIT open source · Local-first · Desktop + Android preview</span>
         <h1><span class="kicker">Book Hunter · A local-first ebook library and reader</span>Find it.<br>Import it.<br><em>Actually read it.</em></h1>
-        <p class="lede">Book Hunter is a desktop ebook library and reader for Windows, macOS and Linux. <strong>EPUB, MOBI, AZW3, PDF and TXT all land in one library</strong> and share a home-grown typesetting engine, full-text search and inline bilingual translation. Your books and notes stay on your own disk.</p>
+        <p class="lede">Book Hunter is a local-first ebook library and reader: stable desktop builds for Windows, macOS and Linux, plus an <strong>Android preview APK sharing the same UI and home-grown typesetting engine</strong>. <strong>EPUB, MOBI, AZW3, PDF and TXT all land in one library</strong> with full-text search, inline bilingual translation and touch paging. Your books and notes stay on your own disk.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/latest" target="_blank" rel="noopener">Download for your platform</a>
+          <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/tag/v2.3.1" target="_blank" rel="noopener">Download for your platform</a>
+          <a class="btn btn-outline" href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener">Android preview APK</a>
           <a class="btn btn-outline" href="https://github.com/tddt/book-hunter" target="_blank" rel="noopener">View on GitHub</a>
         </div>
         <div class="hero-meta">
@@ -321,6 +323,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
           <span><i></i>No cloud dependency</span>
           <span><i></i>Zero native modules</span>
           <span><i></i>Five formats, one pipeline</span>
+          <span><i></i>Desktop + Android, one engine</span>
         </div>
       </div>
       <div class="window">
@@ -405,7 +408,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
           </figure>
         </div>
       </div>
-      <p class="gallery-note">This is an Electron desktop app with prebuilt packages for Windows, macOS and Linux. The narrow-window layout is responsive UI, not an Android or iOS build.</p>
+      <p class="gallery-note">Desktop builds are Electron apps for Windows, macOS and Linux; the Android preview uses a Capacitor shell around the same UI and reader engine. HarmonyOS NEXT and iOS remain on the roadmap.</p>
     </div>
   </section>
 
@@ -421,7 +424,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
         <div class="limit"><span class="x">×</span><div><b>PDF layout is not preserved</b> <span>— text layer only, no OCR; use a PDF reader if you need the original layout.</span></div></div>
         <div class="limit"><span class="x">×</span><div><b>No DRM or KFX</b> <span>— MOBI covers MOBI6 / KF8 only; no authentication or paywall circumvention of any kind.</span></div></div>
         <div class="limit"><span class="x">×</span><div><b>Public-domain books only</b> <span>— online sources are limited to public-domain or explicitly free-licensed works, no pirated catalogues.</span></div></div>
-        <div class="limit"><span class="x">×</span><div><b>Not a mobile app</b> <span>— "phone layout" means a responsive window at 640px or below; no mobile package, no swipe-to-turn gesture.</span></div></div>
+        <div class="limit"><span class="x">×</span><div><b>Android is still a preview</b> <span>— debug self-signed APK, no store listing, CORS-limited online sources / translation, degraded PDF / MOBI / AZW3 conversion, no sync with the desktop library. HarmonyOS NEXT / iOS not released.</span></div></div>
         <div class="limit"><span class="x">×</span><div><b>Translation has quotas</b> <span>— free public endpoints with rate limits; a self-hosted LibreTranslate endpoint can replace them.</span></div></div>
       </div>
     </div>
@@ -442,7 +445,7 @@ pnpm build          <span class="c"># all three layers</span>
 pnpm dist:dir       <span class="c"># unpacked directory</span>
 pnpm dist:win       <span class="c"># installer + portable exe</span></div>
         <div style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
-          <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/latest" target="_blank" rel="noopener">Get the latest build</a>
+          <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/tag/v2.3.1" target="_blank" rel="noopener">Get the latest build</a>
           <a class="btn btn-ghost" href="https://github.com/tddt/book-hunter#readme" target="_blank" rel="noopener">Read the README</a>
         </div>
       </div>
@@ -451,6 +454,33 @@ pnpm dist:win       <span class="c"># installer + portable exe</span></div>
         <p style="margin-top:18px;font-size:13px;color:var(--muted)">The installer associates only .epub and does not take over your PDF or TXT default handlers. SHA256 checksums are listed in the release notes.</p>
         <p style="margin-top:18px;font-size:13px;color:var(--muted)">See <a href="https://github.com/tddt/book-hunter/blob/main/docs/DEVELOPMENT.md" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">docs/DEVELOPMENT.md</a> for the full architecture and trade-offs.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="platforms">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">PLATFORMS & ROADMAP</span>
+        <h2>One engine, more screens</h2>
+        <p>Stable desktop builds cover three operating systems; an Android preview APK is installable; HarmonyOS NEXT and iOS are planned, not shipped.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+        <div class="data-box">
+          <b>Desktop · stable 2.3.1</b><br>Windows x64, macOS arm64/x64 and Linux x64: installer, portable exe, dmg, AppImage, with SHA256 in the release notes.
+          <div style="margin-top:12px"><a class="btn btn-ghost" href="https://github.com/tddt/book-hunter/releases/tag/v2.3.1" target="_blank" rel="noopener">Download desktop build</a></div>
+        </div>
+        <div class="data-box">
+          <b>Android · preview 2.3.1</b><br>Capacitor 8 shell reusing the Vue UI and home-grown reader engine: touch swipe paging, fullscreen reader, IndexedDB library. Debug self-signed, Android 7+.
+          <div style="margin-top:12px"><a class="btn btn-ghost" href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener">Download APK</a></div>
+        </div>
+        <div class="data-box">
+          <b>HarmonyOS NEXT · planned</b><br>ArkWeb is Chromium-based too: CPF-Ionic / <code>@capacitor-ohos</code> + DevEco / hvigorw to produce a HAP, with a debug certificate and AGC listing. <b>Not released.</b>
+        </div>
+        <div class="data-box">
+          <b>iOS (iPhone / iPad) · planned</b><br>A Capacitor iOS shell with Xcode build and signing, reusing the same web bundle; subject to Apple signing and review. <b>Not released.</b>
+        </div>
+      </div>
+      <div class="data-box" style="margin-top:16px"><strong>Android preview limits</strong>: WebView CORS affects online sources and translation, PDF / MOBI / AZW3 conversion is degraded, there is no release signing or store listing, and the Android library does not sync with the desktop one. Full list in the <a href="https://github.com/tddt/book-hunter#readme" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">README</a> and <a href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">release notes</a>.</div>
     </div>
   </section>
 
@@ -465,7 +495,7 @@ pnpm dist:win       <span class="c"># installer + portable exe</span></div>
         <details><summary>Does it upload my books, notes or reading data?</summary><p>No. There is no account and no cloud sync. Book metadata, progress, bookmarks, highlights, notes and cached translations live in the local library directory under %APPDATA%. Network access is used only for user-initiated online book downloads and translation requests.</p></details>
         <details><summary>Which formats are supported, and how good is PDF?</summary><p>EPUB is stored natively; MOBI, AZW3, PDF and TXT are converted to standard EPUB on import, so they share the same table of contents, progress, search and annotations. PDF extracts the text layer only: text and images are kept but the original layout is not, and scanned PDFs need OCR first. MOBI covers MOBI6 and KF8, not DRM or KFX.</p></details>
         <details><summary>How is this different from Calibre or epub.js-based readers?</summary><p>It is reader-first rather than a general conversion and device-sync suite. It does not use epub.js: pagination geometry is implemented in-house with CSS columns to control Chinese typography, two-page spreads, real page numbers and word-count-weighted progress. Every supported format flows into one EPUB-based reading pipeline.</p></details>
-        <details><summary>Is there an Android or iOS app?</summary><p>No. At a window width of 640px or less the interface switches to a bottom tab bar, but there is no mobile package and no touch swipe-to-turn gesture. Windows x64, macOS (arm64/x64) and Linux x64 are shipped as prebuilt binaries.</p></details>
+        <details><summary>Is there an Android or iOS app?</summary><p>An <b>Android preview APK</b> (2.3.1, debug self-signed, Android 7+, <a href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">download</a>) is available. It shares the desktop Vue UI and home-grown CSS multi-column reader engine, with touch swipe paging, a fullscreen reader, a local library and full-text search. Online sources / translation are CORS-limited, PDF / MOBI / AZW3 conversion is degraded, and the Android library does not sync with the desktop one. <b>HarmonyOS NEXT (HAP) and iOS builds are on the roadmap but not released.</b></p></details>
         <details><summary>Where do the online books come from?</summary><p>Project Gutenberg, Gutendex, Standard Ebooks, Open Library and Internet Archive, plus user-added OPDS catalogues and direct EPUB links. Only public-domain or explicitly free-licensed works are included: no pirated sources, no login or paywall bypass. Built-in catalogues are mostly English public-domain books.</p></details>
         <details><summary>Can I migrate my library to another computer?</summary><p>Yes. Copy the whole library directory under %APPDATA% and everything moves with it. A built-in one-click backup and restore wizard is on the roadmap but is not shipped yet.</p></details>
       </div>
@@ -478,10 +508,11 @@ pnpm dist:win       <span class="c"># installer + portable exe</span></div>
       <h2>Your books. Your disk. Your reading room.</h2>
       <p>No account, no cloud. Give the books already sitting on your hard drive a place you actually want to finish them.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/latest" target="_blank" rel="noopener">Download for your platform</a>
+        <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/tag/v2.3.1" target="_blank" rel="noopener">Download for your platform</a>
+        <a class="btn btn-outline" href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener">Android preview APK</a>
         <a class="btn btn-outline" href="https://github.com/tddt/book-hunter" target="_blank" rel="noopener">Star on GitHub</a>
       </div>
-      <p class="fine">Book Hunter 2.3.1 · Electron 33 / Vue 3 / TypeScript · MIT © 2026 tddt</p>
+      <p class="fine">Book Hunter <time datetime="2026-12-12">2.3.1</time> · Desktop stable + Android preview · Electron 33 / Capacitor 8 / Vue 3 / TypeScript · MIT © 2026 tddt</p>
     </div>
   </section>
 </main>

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="0oNG0KCYDnnmaLcWLT6BJCstaXUK_dg0wZScd0_A36E" />
-<title>书猎 Book Hunter — 本地优先的电子书管理与阅读器 | Windows / macOS / Linux 开源</title>
-<meta name="description" content="书猎 Book Hunter 是本地优先、MIT 开源、支持 Windows / macOS / Linux 的电子书管理与阅读器：EPUB / MOBI / AZW3 / PDF / TXT 统一入库，自研中文排版引擎、全文检索跳页、正文内对照翻译。无需账号，数据留在本地磁盘，免费下载。">
+<title>书猎 Book Hunter — 本地优先的电子书管理与阅读器 | Windows / macOS / Linux / Android 开源</title>
+<meta name="description" content="书猎 Book Hunter 是本地优先、MIT 开源、支持 Windows / macOS / Linux 的电子书管理与阅读器，并提供 Android 预览版：EPUB / MOBI / AZW3 / PDF / TXT 统一入库，自研中文排版引擎、全文检索跳页、正文内对照翻译、触控滑动翻页。鸿蒙与 iOS 规划中。无需账号，数据留在本地磁盘，免费下载。">
 <meta name="author" content="tddt">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
 <link rel="canonical" href="https://tddt.github.io/book-hunter/">
@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="书猎 Book Hunter">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="书猎 Book Hunter — 本地优先的电子书管理与阅读器">
-<meta property="og:description" content="五种格式，一套阅读体验。自研中文排版、全文检索跳页、正文内对照翻译，全部数据留在本地。Windows · macOS · Linux · MIT 开源 · 免费下载。">
+<meta property="og:description" content="五种格式，一套阅读体验。自研中文排版、全文检索跳页、正文内对照翻译，全部数据留在本地。桌面稳定版 + Android 预览版，鸿蒙 / iOS 规划中。MIT 开源 · 免费下载。">
 <meta property="og:url" content="https://tddt.github.io/book-hunter/">
 <meta property="og:image" content="https://tddt.github.io/book-hunter/social-preview.png">
 <meta property="og:image:secure_url" content="https://tddt.github.io/book-hunter/social-preview.png">
@@ -27,7 +27,7 @@
 <meta property="og:image:alt" content="书猎 Book Hunter：本地优先的多格式电子书管理与阅读器">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="书猎 Book Hunter — 本地优先的电子书管理与阅读器">
-<meta name="twitter:description" content="EPUB / MOBI / AZW3 / PDF / TXT 统一入库，自研排版引擎、全文检索跳页、正文内对照翻译。无需账号，数据留在本地。">
+<meta name="twitter:description" content="EPUB / MOBI / AZW3 / PDF / TXT 统一入库，自研排版引擎、全文检索跳页、正文内对照翻译。桌面稳定版与 Android 预览版共用同一引擎，鸿蒙 / iOS 规划中。无需账号，数据留在本地。">
 <meta name="twitter:image" content="https://tddt.github.io/book-hunter/social-preview.png">
 <meta name="twitter:image:alt" content="书猎 Book Hunter 项目分享卡片">
 <meta name="theme-color" content="#14171e">
@@ -288,17 +288,17 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
       "@id": "https://tddt.github.io/book-hunter/#app",
       "name": "书猎",
       "alternateName": ["Book Hunter", "ShuLie", "书猎 Book Hunter"],
-      "description": "本地优先、MIT 开源、跨平台（Windows / macOS / Linux）的桌面电子书管理与阅读器。EPUB / MOBI / AZW3 / PDF / TXT 导入时归一化为标准 EPUB，共用自研 CSS 多列排版引擎、可跳页的全文检索与正文内对照翻译。无需账号，书和笔记都留在本地磁盘。",
+      "description": "本地优先、MIT 开源的电子书管理与阅读器：桌面稳定版覆盖 Windows / macOS / Linux，另有 Android 预览版与之共用同一套 Vue 界面与自研 CSS 多列排版引擎。EPUB / MOBI / AZW3 / PDF / TXT 导入时归一化为标准 EPUB，支持可跳页的全文检索、正文内对照翻译与触控滑动翻页。鸿蒙 HarmonyOS NEXT 与 iOS 版本规划中、尚未发布。无需账号，书和笔记都留在本地。",
       "url": "https://tddt.github.io/book-hunter/",
       "mainEntityOfPage": { "@id": "https://tddt.github.io/book-hunter/#webpage" },
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "Ebook library manager and reader",
-      "operatingSystem": "Windows 10/11 (x64), macOS (arm64/x64), Linux (x64)",
+      "operatingSystem": "Windows 10/11 (x64), macOS (arm64/x64), Linux (x64), Android 7+ (APK preview)",
       "softwareVersion": "2.3.1",
-      "dateModified": "2026-12-07",
-      "softwareRequirements": "Windows x64 / macOS arm64 或 x64 / Linux x64（AppImage 需 FUSE）；从源码构建另需 Node.js 20+ 与 pnpm 9+",
-      "downloadUrl": "https://github.com/tddt/book-hunter/releases/latest",
-      "installUrl": "https://github.com/tddt/book-hunter/releases/tag/v2.3.1",
+      "dateModified": "2026-12-12",
+      "softwareRequirements": "Windows x64 / macOS arm64 或 x64 / Linux x64（AppImage 需 FUSE）；Android 7+（debug 自签名 APK，需允许未知来源）；从源码构建另需 Node.js 20+ 与 pnpm 9+",
+      "downloadUrl": "https://github.com/tddt/book-hunter/releases",
+      "installUrl": "https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview",
       "license": "https://opensource.org/licenses/MIT",
       "isAccessibleForFree": true,
       "inLanguage": ["zh-CN", "en"],
@@ -318,14 +318,16 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
         "分类树、多标签、收藏、阅读状态、评分、网格与列表视图",
         "聚合五个公版书源，支持自定义 OPDS 目录与 EPUB 直链",
         "浅色 / 深色 / 跟随系统三态主题，窗口 ≤640px 切换底部标签栏",
-        "启动屏、渲染层错误边界、F1 帮助与诊断信息"
+        "启动屏、渲染层错误边界、F1 帮助与诊断信息",
+        "Android 预览版与桌面共用 Vue 界面与自研阅读引擎：触控左右滑动翻页、阅读页全屏、IndexedDB 本地书库",
+        "平台路线图：鸿蒙 HarmonyOS NEXT（HAP）与 iOS 版本规划中、尚未发布"
       ],
       "offers": {
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "CNY",
         "availability": "https://schema.org/InStock",
-        "url": "https://github.com/tddt/book-hunter/releases/latest"
+        "url": "https://github.com/tddt/book-hunter/releases"
       }
     },
     {
@@ -351,7 +353,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
         {
           "@type": "Question",
           "name": "有手机版吗？",
-          "acceptedAnswer": { "@type": "Answer", "text": "目前没有。窗口收窄到 ≤640px 时界面会自动切换成底部标签栏的响应式布局，但项目不含 Android / iOS 打包，也没有触摸翻页手势。" }
+          "acceptedAnswer": { "@type": "Answer", "text": "有 Android 预览版（2.3.1，debug 自签名 APK，Android 7+）：与桌面共用 Vue 界面和自研 CSS 多列阅读引擎，支持触控左右滑动翻页、阅读页全屏、本地书库与全文检索。在线取书 / 翻译受 WebView CORS 限制、PDF / MOBI / AZW3 转码暂降级，书库与桌面版不互通。鸿蒙 HarmonyOS NEXT 与 iOS 版本在路线图中，尚未发布。" }
         },
         {
           "@type": "Question",
@@ -384,6 +386,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
       <a href="#engine">排版引擎</a>
       <a href="#shots">界面</a>
       <a href="#limits">边界</a>
+      <a href="#platforms">平台</a>
       <a href="#faq">常见问题</a>
       <a href="en/" hreflang="en" lang="en" aria-label="English version">EN</a>
     </nav>
@@ -400,14 +403,15 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow light">MIT 开源 · 本地优先 · Windows / macOS / Linux</span>
+        <span class="eyebrow light">MIT 开源 · 本地优先 · 桌面 + Android 预览</span>
         <h1><span class="h1-kicker">书猎 Book Hunter · 本地优先的电子书库与阅读器</span>搜得到，<br>导得进，<br><em>读得舒服</em></h1>
-        <p class="lede">书猎是一款本地优先的桌面电子书库与阅读器。<strong>EPUB / MOBI / AZW3 / PDF / TXT 统一入库</strong>，共用一套自研排版引擎、全文检索与正文内对照翻译。书和笔记都留在自己的磁盘上。</p>
+        <p class="lede">书猎是一款本地优先的电子书库与阅读器：桌面稳定版覆盖 Windows / macOS / Linux，<strong>Android 预览版共用同一套界面与自研排版引擎</strong>。EPUB / MOBI / AZW3 / PDF / TXT 统一入库，全文检索、正文内对照翻译与触控翻页都在。书和笔记都留在自己的磁盘上。</p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/latest" target="_blank" rel="noopener">
+          <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/tag/v2.3.1" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             下载桌面版
           </a>
+          <a class="btn btn-outline" href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener">Android 预览版</a>
           <a class="btn btn-outline" href="https://github.com/tddt/book-hunter" target="_blank" rel="noopener">
             在 GitHub 上查看
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -418,6 +422,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
           <span><i></i>不依赖云端</span>
           <span><i></i>零原生模块</span>
           <span><i></i>五种格式统一体验</span>
+          <span><i></i>桌面 + Android 同源</span>
         </div>
       </div>
       <div class="window">
@@ -506,7 +511,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
           </figure>
         </div>
       </div>
-      <p class="gallery-note reveal">格式为 Electron 桌面应用，提供 Windows、macOS 与 Linux 预编译包；窄窗口布局是响应式界面，不是 Android / iOS 版本。</p>
+      <p class="gallery-note reveal">桌面端为 Electron 应用，提供 Windows / macOS / Linux 预编译包；Android 预览版用 Capacitor 壳复用同一套界面与自研阅读引擎。鸿蒙 HarmonyOS NEXT 与 iOS 仍在路线图中。</p>
     </div>
   </section>
 
@@ -523,7 +528,7 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap}
         <div class="limit"><span class="x">×</span><div><b>PDF 不保留原版式</b> <span>—— 只抽文本层，扫描版需先 OCR；追求原版式请直接用 PDF 阅读器。</span></div></div>
         <div class="limit"><span class="x">×</span><div><b>不支持 DRM 与 KFX</b> <span>—— MOBI 仅处理 MOBI6 / KF8，不绕过任何鉴权或付费墙。</span></div></div>
         <div class="limit"><span class="x">×</span><div><b>只收公版书</b> <span>—— 在线书源限定公有领域或明确免费授权的内容，不接盗版源。</span></div></div>
-        <div class="limit"><span class="x">×</span><div><b>不是手机 App</b> <span>—— 「手机布局」指窗口 ≤640px 的响应式界面，不含移动端打包与触摸翻页。</span></div></div>
+        <div class="limit"><span class="x">×</span><div><b>Android 仍是预览版</b> <span>—— debug 自签名、未上架商店；在线取书 / 翻译受 CORS 限制，PDF / MOBI / AZW3 转码降级，书库不与桌面互通。鸿蒙 / iOS 尚未发布。</span></div></div>
         <div class="limit"><span class="x">×</span><div><b>翻译通道有额度限制</b> <span>—— 用免费公开接口，遵守服务方条款；可换自建 LibreTranslate 端点。</span></div></div>
       </div>
     </div>
@@ -549,11 +554,39 @@ pnpm dist:win       <span class="c"># 安装版 + 便携版</span></div>
       <div class="reveal">
         <div class="data-box">所有书目、进度、书签、笔记与译文缓存都在 <code>%APPDATA%\书猎\library\</code>。<strong>备份这一个目录即可完整迁移</strong>；删除书籍默认只移除书库记录，不动原文件。</div>
         <div style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
-          <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/latest" target="_blank" rel="noopener">获取最新安装包</a>
+          <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/tag/v2.3.1" target="_blank" rel="noopener">获取最新安装包</a>
           <a class="btn btn-ghost" href="https://github.com/tddt/book-hunter#readme" target="_blank" rel="noopener">阅读 README</a>
         </div>
         <p style="margin-top:18px;font-size:12.5px;color:var(--muted)">安装包只关联 .epub，不抢占系统里 PDF / TXT 的默认打开方式。</p>
       </div>
+    </div>
+  </section>
+
+  <!-- PLATFORMS & ROADMAP -->
+  <section class="section" id="platforms">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">PLATFORMS & ROADMAP</span>
+        <h2>一套引擎，走向更多屏幕</h2>
+        <p>桌面稳定版覆盖三大系统；Android 预览版已可安装；鸿蒙与 iOS 在路线图中，尚未发布。</p>
+      </div>
+      <div class="reveal" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+        <div class="data-box" style="margin-top:0">
+          <b>桌面 · 稳定版 2.3.1</b><br>Windows x64 / macOS arm64·x64 / Linux x64：安装版、便携版、dmg、AppImage，发布页附 SHA256。
+          <div style="margin-top:12px"><a class="btn btn-ghost" href="https://github.com/tddt/book-hunter/releases/tag/v2.3.1" target="_blank" rel="noopener">下载桌面版</a></div>
+        </div>
+        <div class="data-box" style="margin-top:0">
+          <b>Android · 预览版 2.3.1</b><br>Capacitor 8 原生壳，共用 Vue 界面与自研阅读引擎；触控滑动翻页、阅读页全屏、IndexedDB 本地书库。debug 自签名，Android 7+。
+          <div style="margin-top:12px"><a class="btn btn-ghost" href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener">下载 APK</a></div>
+        </div>
+        <div class="data-box" style="margin-top:0">
+          <b>鸿蒙 HarmonyOS NEXT · 规划中</b><br>ArkWeb 同为 Chromium 系，计划用 CPF-Ionic / <code>@capacitor-ohos</code> + DevEco / hvigorw 产出 HAP；需调试证书与 AGC 上架。<b>尚未发布。</b>
+        </div>
+        <div class="data-box" style="margin-top:0">
+          <b>iOS（iPhone / iPad）· 规划中</b><br>Capacitor iOS 壳 + Xcode 构建与签名，复用同一份 Web 产物；受 Apple 签名与上架流程约束。<b>尚未发布。</b>
+        </div>
+      </div>
+      <div class="data-box reveal"><strong>Android 预览期的边界</strong>：在线取书 / 翻译受 WebView CORS 限制、PDF / MOBI / AZW3 转码暂降级、未做 release 签名与商店上架、桌面与 Android 书库暂不互通。逐条见 <a href="https://github.com/tddt/book-hunter#readme" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">README</a> 与 <a href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">Release 说明</a>。</div>
     </div>
   </section>
 
@@ -568,7 +601,7 @@ pnpm dist:win       <span class="c"># 安装版 + 便携版</span></div>
         <details open><summary>书和笔记会被上传吗？</summary><p>不会。应用不需要账号，书目、进度、书签、笔记和译文缓存全部保存在本地 <code>%APPDATA%\书猎\library\</code>，网络只用于你主动发起的在线取书和翻译请求。备份这一个目录即可完整迁移。</p></details>
         <details><summary>支持哪些格式？PDF 效果如何？</summary><p>EPUB 原生入库；MOBI / AZW3 / PDF / TXT 导入时统一转成标准 EPUB，因此共用同一套目录、进度、检索与标注。PDF 只抽取文本层，保留文字与图片但不保留原版式，扫描版需要先做 OCR。MOBI 支持 MOBI6 / KF8，不支持 DRM 与 KFX。</p></details>
         <details><summary>「在线取书」的书从哪来？有盗版吗？</summary><p>聚合 Project Gutenberg、Gutendex、Standard Ebooks、Open Library、Internet Archive 五个公版书源，也支持自定义 OPDS 目录和 EPUB 直链。只收录公有领域或明确免费授权的内容，不接盗版源、不绕过登录或付费墙。内置书源以英文公版书为主。</p></details>
-        <details><summary>有手机版吗？</summary><p>目前没有。窗口收窄到 ≤640px 时界面会自动切换成底部标签栏的响应式布局，但项目不含 Android / iOS 打包，也没有触摸翻页手势。</p></details>
+        <details><summary>有手机版吗？</summary><p>有 <b>Android 预览版</b>（2.3.1，debug 自签名 APK，Android 7+，<a href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">下载</a>）：与桌面共用 Vue 界面和自研 CSS 多列阅读引擎，支持触控左右滑动翻页、阅读页全屏、本地书库与全文检索。在线取书 / 翻译受 WebView CORS 限制、PDF / MOBI / AZW3 转码暂降级，书库与桌面版不互通。<b>鸿蒙 HarmonyOS NEXT 与 iOS 版本在路线图中，尚未发布。</b></p></details>
         <details><summary>对照翻译稳定吗？断网还能看吗？</summary><p>仅使用面向公众免费开放、无需 API Key 的接口，有额度与频率限制，可用自建 LibreTranslate 端点替代。译文会落盘缓存，缓存过后离线可读；译文质量与可用性由各服务方决定。</p></details>
         <details><summary>为什么不用 epub.js？</summary><p>中文版心、宽屏双页不裁字、真实页码与按字数加权的全书进度，需要对分页几何有完全控制，所以自己写了基于 CSS 多列的渲染引擎。代价是所有排版边界都要自己维护，已知退化场景在 README「已知边界」里列明了。</p></details>
         <details><summary>怎么参与？</summary><p>项目以 MIT 开源，欢迎 Issue 与 PR。提交前至少跑一次 <code>pnpm typecheck</code>，并在描述里写清「改动前的行为 / 改动后的行为 / 怎么验证」。最缺的是排版与分页边界的回归测试、代码签名与公证，以及 EPUB 样式兼容策略。</p></details>
@@ -583,10 +616,11 @@ pnpm dist:win       <span class="c"># 安装版 + 便携版</span></div>
       <h2>书是你的，读书的地方也该是</h2>
       <p>不用账号，不依赖云端。把硬盘里那些书，放进一个真的愿意读完的地方。</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/latest" target="_blank" rel="noopener">下载桌面版</a>
+        <a class="btn btn-primary" href="https://github.com/tddt/book-hunter/releases/tag/v2.3.1" target="_blank" rel="noopener">下载桌面版</a>
+        <a class="btn btn-outline" href="https://github.com/tddt/book-hunter/releases/tag/android-2.3.1-preview" target="_blank" rel="noopener">Android 预览版</a>
         <a class="btn btn-outline" href="https://github.com/tddt/book-hunter" target="_blank" rel="noopener">GitHub 上给个 Star</a>
       </div>
-      <p class="fine">书猎 Book Hunter <time datetime="2026-12-07">2.3.1</time> · Electron 33 / Vue 3 / TypeScript · MIT © 2026 tddt</p>
+      <p class="fine">书猎 Book Hunter <time datetime="2026-12-12">2.3.1</time> · 桌面稳定版 + Android 预览版 · Electron 33 / Capacitor 8 / Vue 3 / TypeScript · MIT © 2026 tddt</p>
     </div>
   </section>
 </main>
