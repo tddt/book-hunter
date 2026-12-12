@@ -178,7 +178,7 @@ const IMPORT_PHASE_LABEL: Record<string, string> = {
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'is-reader': isReader }">
     <TitleBar v-if="!isReader" :maximized="maximized" :dark="settings.dark" @help="openHelp()" @theme="cycleTheme" />
     <div class="app-body">
       <aside v-if="!isReader" class="sidebar">
@@ -644,11 +644,14 @@ const IMPORT_PHASE_LABEL: Record<string, string> = {
 /* ---------------------------------------------------------------- 手机布局
  * ≤640px 用移动端范式：侧栏退场、底部标签栏接管导航，主内容区靠
  * .app-shell 的 padding-bottom 让出标签栏高度（tabbar 是 fixed，不占 flex）。
+ * 让位必须和 tabbar 同生共死：阅读页是全屏页（v-if="!isReader" 已把
+ * tabbar / 侧栏 / 标题栏全部移除），若仍留 58px 就会在正文下方露一条空带。
  * 桌面宽度下这块完全不生效，原有布局零改动。 */
 .tabbar { display: none; }
 
 @media (max-width: 640px) {
-  .app-shell { padding-bottom: var(--tabbar-h); }
+  .app-shell:not(.is-reader) { padding-bottom: var(--tabbar-h); }
+  .app-shell.is-reader { padding-bottom: 0; }
   .sidebar { display: none; }
   .tabbar {
     display: flex;
@@ -704,5 +707,8 @@ const IMPORT_PHASE_LABEL: Record<string, string> = {
   }
   .toast { bottom: calc(var(--tabbar-h) + 14px); max-width: calc(100vw - 28px); }
   .runtime-error { width: calc(100vw - 24px); }
+  /* 阅读页没有 tabbar，全局浮层也跟着回到贴底，别悬空一个标签栏的高度 */
+  .app-shell.is-reader .import-float { bottom: 12px; }
+  .app-shell.is-reader .toast { bottom: 14px; }
 }
 </style>

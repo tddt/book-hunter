@@ -7,8 +7,8 @@
  *          （避开 Windows TCP 排除端口段 9184-9283）
  *
  * 覆盖：桥接形状 -> app:ready -> Vue 挂载 -> 导入 EPUB -> 解析/封面 ->
- *       阅读字节与正文缓存 -> 全文检索 -> 阅读页渲染 -> 窄屏 tabbar -> 深色主题 ->
- *       触控滑动翻页 / 滚轮与热区回归。
+ *       阅读字节与正文缓存 -> 全文检索 -> 阅读页渲染/全屏 -> 窄屏 tabbar -> 深色主题 ->
+ *       触控滑动翻页 / 滚轮与热区回归 -> 返回书架让位恢复 -> 桌面宽度零回归。
  * 桌面与移动端共用同一阅读引擎，手势分支只对 pointerType==='touch' 生效。
  */
 import { readFileSync } from 'node:fs'
@@ -181,6 +181,26 @@ async function main() {
       columns: cs?.columnWidth || cs?.columns || ''
     }`, (v) => v.article && v.text)
 
+  // 阅读页是全屏页：tabbar / 侧栏 / 标题栏都退场，不能再给 tabbar 预留高度。
+  // 这里量的是真实几何，不是 CSS 声明，能抓到「元素高度少一截」这类问题。
+  await check('阅读页全屏（底部无 tabbar 留白）', `
+    const shell = document.querySelector('.app-shell');
+    const body = document.querySelector('.app-body');
+    const root = document.querySelector('.reader-root');
+    const nr = document.querySelector('.nr-root');
+    const cs = getComputedStyle(shell);
+    const rr = nr?.getBoundingClientRect();
+    return {
+      innerHeight: window.innerHeight,
+      padBottom: parseFloat(cs.paddingBottom) || 0,
+      appBodyHeight: Math.round(body.getBoundingClientRect().height),
+      readerHeight: Math.round(root.getBoundingClientRect().height),
+      nrBottom: rr ? Math.round(rr.bottom) : -1,
+      gap: rr ? Math.round(window.innerHeight - rr.bottom) : -1,
+      tabbar: !!document.querySelector('.tabbar')
+    }`, (v) => v.padBottom === 0 && v.gap === 0 && !v.tabbar &&
+      Math.abs(v.readerHeight - v.innerHeight) <= 1)
+
   await check('外观偏好持久化 + 主进程同步', `
     await window.api.invoke('settings:save', { theme: 'dark' });
     const saved = await window.api.invoke('settings:get');
@@ -295,6 +315,35 @@ async function main() {
     pass: afterZone.transform === before.transform,
     value: { before: before.transform, after: afterZone.transform, zoneWidth: before.zoneWidth }
   })
+
+  // 条件化让位不能把书架页弄坏：离开阅读页后 tabbar 与 58px 让位都要回来
+  await check('返回书架后 tabbar 让位恢复', `
+    location.hash = '#/library';
+    await new Promise(r => setTimeout(r, 1000));
+    const shell = document.querySelector('.app-shell');
+    const t = document.querySelector('.tabbar');
+    return {
+      padBottom: parseFloat(getComputedStyle(shell).paddingBottom) || 0,
+      tabbar: !!t,
+      display: t ? getComputedStyle(t).display : 'none'
+    }`, (v) => v.padBottom === 58 && v.tabbar && v.display !== 'none')
+
+  // 共享 CSS 改动不能影响桌面：>640px 时不该出现 tabbar，也不该有任何底部让位
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1200, height: 800, deviceScaleFactor: 1, mobile: false
+  })
+  await sleep(400)
+  await check('桌面宽度零回归（侧栏 / 无 tabbar 让位）', `
+    const shell = document.querySelector('.app-shell');
+    const t = document.querySelector('.tabbar');
+    const side = document.querySelector('.sidebar');
+    return {
+      width: document.documentElement.clientWidth,
+      padBottom: parseFloat(getComputedStyle(shell).paddingBottom) || 0,
+      tabbarDisplay: t ? getComputedStyle(t).display : 'none',
+      sidebar: side ? getComputedStyle(side).display : 'none'
+    }`, (v) => v.width > 640 && v.padBottom === 0 &&
+      v.tabbarDisplay === 'none' && v.sidebar !== 'none')
 
   console.log('\n===== 书猎 Android Web 产物冒烟测试 =====')
   let failed = 0
