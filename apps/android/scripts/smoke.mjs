@@ -1,0 +1,222 @@
+/**
+ * Android Web 产物冒烟测试（Chrome DevTools Protocol）。
+ *
+ * 前置：
+ *   npm run preview                   # 127.0.0.1:4173
+ *   chrome --headless=new --remote-debugging-port=9223 <preview url>
+ *
+ * 覆盖：桥接形状 -> app:ready -> Vue 挂载 -> 导入 EPUB -> 解析/封面 ->
+ *       阅读字节与正文缓存 -> 全文检索 -> 阅读页渲染 -> 窄屏 tabbar -> 深色主题。
+ * 桌面版源码零改动，全部断言走 window.api 的 57 通道契约。
+ */
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const CDP = process.env['CDP_PORT'] || '9223'
+const APP_URL = process.env['APP_URL'] || 'http://127.0.0.1:4173/'
+const fixture = readFileSync(path.join(HERE, 'fixtures/minimal.epub')).toString('base64')
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function connect() {
+  let targets = null
+  for (let i = 0; i < 20; i += 1) {
+    try {
+      targets = await fetch(`http://127.0.0.1:${CDP}/json/list`).then((r) => r.json())
+      break
+    } catch {
+      await sleep(300)
+    }
+  }
+  if (!targets) throw new Error('连不上 Chrome DevTools，确认 --remote-debugging-port 已开启')
+  const page = targets.find((t) => t.type === 'page' && t.url.includes(new URL(APP_URL).port)) ||
+    targets.find((t) => t.type === 'page')
+  if (!page) throw new Error('没有可用的页面 target')
+
+  const ws = new WebSocket(page.webSocketDebuggerUrl)
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve
+    ws.onerror = reject
+  })
+
+  let seq = 0
+  const pending = new Map()
+  const consoleErrors = []
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data)
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id)
+      pending.delete(msg.id)
+      if (msg.error) reject(new Error(msg.error.message))
+      else resolve(msg.result)
+    } else if (msg.method === 'Runtime.exceptionThrown') {
+      consoleErrors.push(msg.params?.exceptionDetails?.text || 'exception')
+    } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
+      consoleErrors.push((msg.params.args || []).map((a) => a.value || a.description).join(' '))
+    }
+  }
+  const send = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const id = ++seq
+      pending.set(id, { resolve, reject })
+      ws.send(JSON.stringify({ id, method, params }))
+    })
+  return { ws, send, consoleErrors }
+}
+
+async function main() {
+  const { ws, send, consoleErrors } = await connect()
+  await send('Runtime.enable')
+  await send('Page.enable')
+  await send('Log.enable')
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390, height: 844, deviceScaleFactor: 1, mobile: true
+  })
+  await send('Page.navigate', { url: APP_URL })
+  await sleep(1800)
+  // 每次跑都用干净书库，避免上一次的导入结果污染断言
+  await send('Storage.clearDataForOrigin', {
+    origin: new URL(APP_URL).origin,
+    storageTypes: 'indexeddb,local_storage'
+  })
+  await send('Page.reload', { ignoreCache: true })
+  await sleep(2200)
+
+  const results = []
+  const evaluate = async (expr) => {
+    const r = await send('Runtime.evaluate', {
+      expression: `(async () => { ${expr} })()`,
+      awaitPromise: true,
+      returnByValue: true
+    })
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.text + ' ' + (r.exceptionDetails.exception?.description || ''))
+    return r.result.value
+  }
+  const check = async (name, expr, verify) => {
+    try {
+      const value = await evaluate(expr)
+      const pass = verify ? verify(value) : true
+      results.push({ name, pass, value })
+    } catch (error) {
+      results.push({ name, pass: false, value: String(error.message || error) })
+    }
+  }
+
+  await check('window.api 桥接形状', `
+    return {
+      has: typeof window.api === 'object',
+      fns: ['invoke','on','getFilePath'].every(k => typeof window.api?.[k] === 'function'),
+      ua: navigator.userAgent.slice(0, 40)
+    }`, (v) => v.has && v.fns)
+
+  await check('app:ready', `
+    const i = await window.api.invoke('app:ready');
+    return { version: i.info.version, platform: i.info.platform, dataDir: i.info.dataDir }`,
+    (v) => v.version === '2.3.1' && v.platform === 'android')
+
+  await check('Vue 挂载 / 书架页', `
+    return {
+      mounted: (document.querySelector('#app')?.children.length || 0) > 0,
+      library: !!document.querySelector('.library-view'),
+      title: document.title
+    }`, (v) => v.mounted && v.library)
+
+  await check('窄屏底部 tabbar', `
+    const t = document.querySelector('.tabbar');
+    return { width: document.documentElement.clientWidth, display: t ? getComputedStyle(t).display : 'none' }`,
+    (v) => v.width <= 640 && v.display !== 'none')
+
+  const importExpr = `
+    const b64 = '${fixture}';
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const file = new File([arr], 'minimal.epub', { type: 'application/epub+zip' });
+    const p = window.api.getFilePath(file);
+    const r = await window.api.invoke('import:paths', { paths: [p], copy: true });
+    return { path: p, books: r.books.length, failed: r.failed, title: r.books[0]?.title, cover: r.books[0]?.cover }`
+
+  let importResult = null
+  try {
+    importResult = await evaluate(importExpr)
+    results.push({ name: '导入 EPUB（虚拟路径 -> 解析 -> 入库）', pass: importResult.books === 1 && importResult.failed.length === 0, value: importResult })
+  } catch (error) {
+    results.push({ name: '导入 EPUB（虚拟路径 -> 解析 -> 入库）', pass: false, value: String(error.message || error) })
+  }
+
+  await sleep(700)
+  await check('书库快照 + 封面 blob URL', `
+    const s = await window.api.invoke('library:list');
+    const img = document.querySelector('.book-card img, .cover img, img[src^="blob:"]');
+    return { count: s.books.length, cover: s.books[0]?.cover || '', blob: img?.src?.startsWith('blob:') || false }`,
+    (v) => v.count === 1 && !!v.cover)
+
+  await check('reader:load 字节 / reader:content 章节', `
+    const s = await window.api.invoke('library:list');
+    const id = s.books[0].id;
+    const buf = await window.api.invoke('reader:load', id);
+    const c = await window.api.invoke('reader:content', id);
+    return { bytes: buf.byteLength, chapters: c?.chapters?.length || 0, hasText: (c?.chapters?.[0]?.text || '').includes('鸿蒙') }`,
+    (v) => v.bytes > 1000 && v.chapters >= 1 && v.hasText)
+
+  await check('全文检索（元数据 + 正文）', `
+    const meta = await window.api.invoke('search:query', { text: '冒烟', limit: 10 });
+    const full = await window.api.invoke('search:query', { text: '鸿蒙', content: true, limit: 10 });
+    return { meta: meta.hits?.length ?? -1, full: full.hits?.length ?? -1, searchable: full.searchableBooks }`,
+    (v) => v.meta >= 1 && v.full >= 1)
+
+  await check('阅读页渲染（自研引擎 / CSS 多列）', `
+    const s = await window.api.invoke('library:list');
+    location.hash = '#/reader/' + s.books[0].id;
+    await new Promise(r => setTimeout(r, 2200));
+    const article = document.querySelector('.nr-article');
+    const cs = article ? getComputedStyle(article) : null;
+    return {
+      article: !!article,
+      text: (article?.textContent || '').includes('鸿蒙'),
+      columns: cs?.columnWidth || cs?.columns || ''
+    }`, (v) => v.article && v.text)
+
+  await check('外观偏好持久化 + 主进程同步', `
+    await window.api.invoke('settings:save', { theme: 'dark' });
+    const saved = await window.api.invoke('settings:get');
+    const native = await window.api.invoke('system:theme-set', 'dark');
+    return { theme: saved.theme, nativeDark: native.dark }`,
+    (v) => v.theme === 'dark' && v.nativeDark === true)
+
+  // 首帧防闪链路：渲染层 bootstrapTheme() 从 localStorage 同步换肤
+  try {
+    await evaluate(`localStorage.setItem('shulie-theme', 'dark'); return true`)
+    await send('Page.reload', { ignoreCache: true })
+    await sleep(1800)
+    results.push(await (async () => {
+      const value = await evaluate(`return { theme: document.documentElement.dataset.theme, scheme: document.documentElement.style.colorScheme }`)
+      return { name: '冷启动深色首帧（无白闪）', pass: value.theme === 'dark', value }
+    })())
+  } catch (error) {
+    results.push({ name: '冷启动深色首帧（无白闪）', pass: false, value: String(error.message || error) })
+  }
+
+  console.log('\n===== 书猎 Android Web 产物冒烟测试 =====')
+  let failed = 0
+  for (const r of results) {
+    const flag = r.pass ? 'PASS' : 'FAIL'
+    if (!r.pass) failed += 1
+    console.log(`[${flag}] ${r.name}`)
+    console.log('       ' + JSON.stringify(r.value))
+  }
+  console.log(`\n合计 ${results.length} 项，失败 ${failed} 项`)
+  if (consoleErrors.length) {
+    console.log('\n控制台错误（前 8 条）：')
+    for (const e of consoleErrors.slice(0, 8)) console.log('  - ' + String(e).slice(0, 300))
+  }
+  ws.close()
+  process.exit(failed ? 1 : 0)
+}
+
+main().catch((error) => {
+  console.error('冒烟测试异常：', error)
+  process.exit(1)
+})

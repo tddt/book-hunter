@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <!--
+      Android 版 CSP 与桌面版的三点差异（桌面版 index.html 不动）：
+      1) Capacitor 的桥接脚本由原生侧内联注入，script-src 必须放行 'unsafe-inline'；
+      2) 书库封面改走 blob: URL，img-src 保留 blob: 与 data:；
+      3) 在线取书 / 翻译适配器直接 fetch 外部书源，connect-src 放行 https:。
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' capacitor: http://localhost data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' blob: data:; img-src 'self' data: blob: capacitor: http://localhost https:; font-src 'self' data: blob:; connect-src 'self' capacitor: http://localhost https: wss: data: blob:; frame-src 'self' blob: data:;"
+    />
+    <meta name="theme-color" content="#F7F5F0" />
+    <title>书猎 · 电子书搜索与阅读</title>
+    <script>
+      // 桌面版 2.2 的防白闪思路：Vue 挂载前先给 html 上底色，
+      // 真值同样读 localStorage 镜像，深色用户不会先闪一帧暖白。
+      try {
+        var m = localStorage.getItem('shulie-theme')
+        var dark = m === 'dark' || (m !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.style.backgroundColor = dark ? '#14171e' : '#F7F5F0'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

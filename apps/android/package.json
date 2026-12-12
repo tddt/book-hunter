@@ -1,0 +1,35 @@
+{
+  "name": "book-hunter-android",
+  "version": "2.3.1",
+  "description": "书猎 Android 版：Capacitor 壳 + 桌面版原样复用的 Web 渲染层与领域服务",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "android:add": "cap add android",
+    "sync": "npm run build && cap sync android",
+    "open": "cap open android",
+    "run": "cap run android",
+    "apk:debug": "cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@noble/hashes": "^1.8.0",
+    "buffer": "^6.0.3",
+    "fast-xml-parser": "^4.5.1",
+    "jszip": "^3.10.1",
+    "minisearch": "^7.1.1",
+    "pinia": "^2.3.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  }
+}

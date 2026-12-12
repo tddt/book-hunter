@@ -1,0 +1,10 @@
+# Vite 产物与本地调试数据（原生工程 android/ 需要提交，构建产物不需要）
+www/
+.chrome-smoke/
+node_modules/
+*.log
+
+# 签名材料绝不入库
+*.jks
+*.keystore
+*.p12
